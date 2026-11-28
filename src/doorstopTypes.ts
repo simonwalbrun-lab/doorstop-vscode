@@ -117,3 +117,44 @@ export interface FilterVocabulary {
   /** Custom attribute name -> its distinct scalar values (filter autocomplete, spec 022 FR-016). */
   attributes: Record<string, string[]>;
 }
+
+/** POST /matrix and /matrix/check (spec 038, contracts/matrix-api.md). */
+export interface MatrixError {
+  message: string;
+  line: number | null;
+}
+
+export interface MatrixColumn {
+  sha: string;
+  label: string;
+  date: string;
+}
+
+export interface MatrixCell {
+  state: 'absent' | 'empty' | 'valid' | 'invalid';
+  value: string;
+  causes: string[];
+}
+
+export interface MatrixRow {
+  uid: string;
+  path: string;
+  text: string;
+  cells: MatrixCell[];
+}
+
+export interface MatrixHeader {
+  at: string;
+  axes: string[];
+  rowCount: number;
+  columnCount: number;
+  evaluatedAt: string;
+}
+
+export interface MatrixResponse {
+  header: MatrixHeader | null;
+  columns: MatrixColumn[];
+  rows: MatrixRow[];
+  editable: boolean;
+  errors: MatrixError[];
+}

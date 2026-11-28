@@ -12,6 +12,8 @@ Every Doorstop command is available where you need it: in the explorer, in the e
 3. Accept the offer to install `doorstop-vscode-server` into that environment
 4. Open the **Doorstop** view in the side bar - or **Create Document** to start
 
+Step-by-step instructions with screenshots: [User Guide](doc/user-guide.md)
+
 ## Features
 
 ### Explorer
@@ -103,6 +105,43 @@ Query items with YAML filters, like Obsidian Bases. Run a cell, get a table.
 - **Batch edit**: add `edit:` next to `filters:` (`set`, `add`, `remove`, `appendEntry`, `removeEntry`, `generateChildren`) with text values in double quotes like in filters (`set: {testrun: "TR-1"}`), tick rows, press **Apply to selected**; you confirm the counts first
 - *Doorstop: New Filter Notebook* starts with a cheat sheet
 
+### Test Report Matrix
+
+A notebook cell in the language `doorstop-matrix` shows which results each test spec had at each repository state, and whether they were still valid there. Rows are the items the filter matches; columns are commits.
+
+```yaml
+filter: document == "TSPEC"
+columns:
+  tags: "release/*"     # also merges: true, commits: true, hashes: ["3f2a9c1"]
+  last: 8
+validity:
+  and:
+    - suspect == false  # the linked item did not change since the link was stamped
+    - run_date > "1.1.2025"
+    - hw_rev >= "1.0"   # dotted numbers compare as versions
+show: result
+```
+
+- Each cell shows the `show:` field as it was at that commit: green when it meets `validity:`, yellow when not (the tooltip says why), blank when there is no value
+- `scope: {at: release/1.0}` takes the rows from another state (default `HEAD`)
+- **Copy UIDs** puts the rows on the clipboard as a run list; `edit:` (e.g. `- reset` to the document's attribute defaults) works like batch edit
+- Hover help, autocomplete and squiggles for every key; named presets in `doorstop.matrix.presets`
+- The result is saved with the notebook; past commits are read from git without touching your working copy
+
+### Comments on Items (GitHub / GitLab Issues)
+
+Discuss items next to the repository, with or without VS Code. Every issue whose title matches the naming template for an item (default `{uid}:{summary}`, e.g. `REQ-001: wording`) is shown as a comment thread at the top of that item's file. A reply in VS Code becomes a comment on the issue, and a comment written in the browser shows after **Doorstop: Refresh Issue Comments**. Click **+** in the gutter of an item file to start a discussion: you are asked for the summary and the labels, and a new issue is created. The issue holds the item file as it is saved, and your text becomes its first comment.
+
+- The tracker is the repository's `origin` remote
+- Sign-in uses VS Code's accounts. The extension never stores a token, and sends it only to the host its sign-in belongs to:
+  - **github.com**: nothing to set up. VS Code asks to sign in to GitHub (access to your repositories, scope `repo`)
+  - **GitHub Enterprise** (GHE.com or Server): add the host to VS Code's `github-enterprise.uris` (on VS Code before 1.141, `github-enterprise.uri`)
+  - **gitlab.com and self-hosted GitLab**: install the [GitLab Workflow](https://marketplace.visualstudio.com/items?itemName=GitLab.gitlab-workflow) extension, run **GitLab: Authenticate** for your instance (self-hosted: a personal access token with scope `api`), then allow Doorstop access when asked
+- Buttons on a thread: **Open in Browser** opens the issue page, and **Close Issue** closes an open issue. Reopening and relabelling are done in GitHub or GitLab
+- A reply or new issue that could not be sent (for example offline) stays in the thread as **Not sent**. Click **Resend** on it to send the same text again
+- Closed issues are hidden by default, and a label filter shows only the discussions you want
+- Needs a trusted workspace. Turn it off with `doorstop.issueComments.enabled`
+
 ### Publish
 
 - HTML, LaTeX and **PDF**, per document or all at once
@@ -125,10 +164,16 @@ Query items with YAML filters, like Obsidian Bases. Run a cell, get a table.
 | `doorstop.quickEntry.valueLists` | none | Values offered for a field, e.g. `{"status": ["Draft", "Approved"]}`; best in `.vscode/settings.json` |
 | `doorstop.quickEntry.dateTimeFields` | none | Fields offered the current date and time (`YYYY-MM-DDThh:mm`) |
 | `doorstop.quickEntry.suggestUsedValues` | on | Offer values used in other items for fields without a value list |
+| `doorstop.matrix.presets` | none | Named matrix cell sections, picked with `preset: <name>`; best in `.vscode/settings.json` |
 | `doorstop.attachments.storage` | `assets` | `assets` or `objectStorage` for pasted/dropped files |
 | `doorstop.attachments.objectStorage.thresholdMB` | `10` | Larger files go to object storage; `0` = all |
 | `doorstop.attachments.objectStorage.endpoint` / `.bucket` / `.prefix` / `.region` | none / none / none / `us-east-1` | Where uploads go; `endpoint` and `region` are User settings only, workspace values are ignored |
 | `doorstop.attachments.objectStorage.publicUrl` | none | Address links point to, e.g. Garage's website endpoint |
+| `doorstop.issueComments.enabled` | on | Issue comments in item files; off means no sign-in and no requests |
+| `doorstop.issueComments.titleTemplate` | `{uid}:{summary}` | Issue title for an item; must contain `{uid}` |
+| `doorstop.issueComments.labels` | none | Default labels for issues created from VS Code (changeable per issue) |
+| `doorstop.issueComments.state` | `open` | `open`, `closed` or `all` issues |
+| `doorstop.issueComments.filterLabels` | none | Show only issues with at least one of these labels |
 | `doorstop.timing.enabled` | off | Timing log, for extension developers |
 
 ## Requirements
@@ -139,4 +184,4 @@ Query items with YAML filters, like Obsidian Bases. Run a cell, get a table.
 
 ## Links
 
-[Changelog](CHANGELOG.md) · [Issues](https://github.com/simonwalbrun-lab/doorstop-vscode/issues) · [License](LICENSE.md)
+[User Guide](doc/user-guide.md) · [Changelog](CHANGELOG.md) · [Issues](https://github.com/simonwalbrun-lab/doorstop-vscode/issues) · [License](LICENSE.md)

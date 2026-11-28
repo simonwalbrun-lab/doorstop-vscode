@@ -2,6 +2,7 @@ import * as vscode from 'vscode';
 
 import { DoorstopApiError, DoorstopServer } from './doorstopServer';
 import { registerFilterCompletion } from './filterCompletion';
+import { MATRIX_LANGUAGE, MATRIX_OUTPUT_KEY, MatrixPayload, matrixOutput, registerMatrixCell, runMatrix } from './matrixCell';
 import { withDelayedProgress } from './progress';
 import { measure, registerCommand } from './timing';
 import { BatchItemResult, BatchResponse, FilterResponse } from './doorstopTypes';
@@ -18,8 +19,10 @@ import { BatchItemResult, BatchResponse, FilterResponse } from './doorstopTypes'
 const NOTEBOOK_TYPE = 'doorstop-filter';
 
 interface StoredCell {
-  kind: 'markdown' | 'filter';
+  kind: 'markdown' | 'filter' | 'matrix';
   value: string;
+  /** A matrix cell's last result (spec 038 FR-013); filter cells store none (spec 022 FR-014). */
+  output?: MatrixPayload;
 }
 
 const HELP = [
@@ -52,6 +55,11 @@ const HELP = [
   'Text values go in double quotes like in filters; numbers, `true`/`false` and dates do not.',
   'The result then has a checkbox per row; tick the items and press **Apply to selected**.',
   '',
+  '**Test report matrix**: a cell in the language `doorstop-matrix` shows the items a',
+  '`filter:` matches at past repository states (`columns:` tags, merges, commits or hashes),',
+  'one `show:` field per cell, green when it meets `validity:` and yellow when not. Hover a',
+  'key for help; the last cell is an example. Its result is saved with the notebook.',
+  '',
   'The two cells below are a **simple** and a **complex** example - run them, then edit',
   'them or add your own cells. `#` starts a comment.',
 ].join('\n');
@@ -80,19 +88,45 @@ const COMPLEX_EXAMPLE = [
   '',
 ].join('\n');
 
+// Keep in sync with EXAMPLE_CELL in server/tests/test_matrix.py (spec 038 research R14).
+export const MATRIX_EXAMPLE = [
+  '# Matrix: every active item over the last 5 commits; green = no suspect link',
+  'filter: active == true',
+  'columns:',
+  '  commits: true',
+  '  last: 5',
+  'validity: suspect == false',
+  'show: reviewed',
+  '',
+].join('\n');
+
 // Keep the examples in sync with NEW_NOTEBOOK_EXAMPLES in server/tests/test_filter.py.
 export const NEW_NOTEBOOK_CELLS: StoredCell[] = [
   { kind: 'markdown', value: HELP },
   { kind: 'filter', value: SIMPLE_EXAMPLE },
   { kind: 'filter', value: COMPLEX_EXAMPLE },
+  { kind: 'matrix', value: MATRIX_EXAMPLE },
 ];
 
 const EMPTY_CELL_HINT = 'Write a filter, e.g. `document == "REQ"`, then run the cell.';
 
 function toCellData(cell: StoredCell): vscode.NotebookCellData {
-  return cell.kind === 'markdown'
-    ? new vscode.NotebookCellData(vscode.NotebookCellKind.Markup, cell.value, 'markdown')
-    : new vscode.NotebookCellData(vscode.NotebookCellKind.Code, cell.value, 'yaml');
+  if (cell.kind === 'markdown') {
+    return new vscode.NotebookCellData(vscode.NotebookCellKind.Markup, cell.value, 'markdown');
+  }
+  if (cell.kind === 'filter') {
+    return new vscode.NotebookCellData(vscode.NotebookCellKind.Code, cell.value, 'yaml');
+  }
+  const data = new vscode.NotebookCellData(vscode.NotebookCellKind.Code, cell.value, MATRIX_LANGUAGE);
+  if (cell.output) {
+    data.outputs = [matrixOutput(cell.output)];
+    data.metadata = { [MATRIX_OUTPUT_KEY]: cell.output };
+  }
+  return data;
+}
+
+function kindOf(kind: unknown): StoredCell['kind'] {
+  return kind === 'markdown' || kind === 'matrix' ? kind : 'filter';
 }
 
 export class FilterNotebookSerializer implements vscode.NotebookSerializer {
@@ -113,17 +147,25 @@ export class FilterNotebookSerializer implements vscode.NotebookSerializer {
       throw new Error('Not a Doorstop filter notebook: missing "cells" array');
     }
     return new vscode.NotebookData((parsed.cells as StoredCell[]).map(cell => toCellData({
-      kind: cell.kind === 'markdown' ? 'markdown' : 'filter',
+      kind: kindOf(cell.kind),
       value: String(cell.value ?? ''),
+      output: cell.kind === 'matrix' && cell.output && typeof cell.output === 'object' ? cell.output : undefined,
     })));
   }
 
   serializeNotebook(data: vscode.NotebookData): Uint8Array {
-    // Outputs are never stored: a reopened notebook must not show stale results (FR-014).
-    const cells: StoredCell[] = data.cells.map(cell => ({
-      kind: cell.kind === vscode.NotebookCellKind.Markup ? 'markdown' : 'filter',
-      value: cell.value,
-    }));
+    // Filter outputs are never stored: a reopened notebook must not show stale results (FR-014).
+    // A matrix keeps its last result, pinned to commits and timestamped (spec 038 FR-013).
+    const cells: StoredCell[] = data.cells.map((cell): StoredCell => {
+      if (cell.kind === vscode.NotebookCellKind.Markup) {
+        return { kind: 'markdown', value: cell.value };
+      }
+      if (cell.languageId !== MATRIX_LANGUAGE) {
+        return { kind: 'filter', value: cell.value };
+      }
+      const output = cell.metadata?.[MATRIX_OUTPUT_KEY] as MatrixPayload | undefined;
+      return output ? { kind: 'matrix', value: cell.value, output } : { kind: 'matrix', value: cell.value };
+    });
     return new TextEncoder().encode(JSON.stringify({ cells }, null, 2) + '\n');
   }
 }
@@ -172,6 +214,25 @@ export async function runFilter(
       )]),
     };
   }
+}
+
+/** "Copy UIDs" in a matrix result (spec 038 FR-014). */
+export async function copyUids(uids: string[]): Promise<void> {
+  await vscode.env.clipboard.writeText(uids.join(', '));
+  void vscode.window.showInformationMessage(`Copied ${uids.length} ${uids.length === 1 ? 'UID' : 'UIDs'} to the clipboard.`);
+}
+
+/** Keeps a matrix result in the cell's metadata, which the serializer saves (spec 038 research R10). */
+async function storeMatrixOutput(cell: vscode.NotebookCell, payload: MatrixPayload | undefined): Promise<void> {
+  const metadata: Record<string, unknown> = { ...cell.metadata };
+  if (payload) {
+    metadata[MATRIX_OUTPUT_KEY] = payload;
+  } else {
+    delete metadata[MATRIX_OUTPUT_KEY];
+  }
+  const edit = new vscode.WorkspaceEdit();
+  edit.set(cell.notebook.uri, [vscode.NotebookEdit.updateCellMetadata(cell.index, metadata)]);
+  await vscode.workspace.applyEdit(edit);
 }
 
 export async function openFilterItem(path: string): Promise<void> {
@@ -313,7 +374,7 @@ export function registerFilterNotebook(context: vscode.ExtensionContext, server:
     NOTEBOOK_TYPE,
     'Doorstop Filter'
   );
-  controller.supportedLanguages = ['yaml'];
+  controller.supportedLanguages = ['yaml', MATRIX_LANGUAGE];
   controller.supportsExecutionOrder = true;
   let executionOrder = 0;
 
@@ -321,11 +382,28 @@ export function registerFilterNotebook(context: vscode.ExtensionContext, server:
     const execution = controller.createNotebookCellExecution(cell);
     execution.executionOrder = ++executionOrder;
     execution.start(Date.now());
+    if (cell.document.languageId === MATRIX_LANGUAGE) {
+      // The cell's stop button aborts the request; the server stops between two columns.
+      const abort = new AbortController();
+      const cancel = execution.token.onCancellationRequested(() => abort.abort());
+      try {
+        const { success, output, payload } = await runMatrix(server, cell.document.getText(), abort.signal);
+        if (output) {  // cancelled: the previous output stays
+          await execution.replaceOutput(output);
+          await storeMatrixOutput(cell, payload);
+        }
+        execution.end(success, Date.now());
+      } finally {
+        cancel.dispose();
+      }
+      return;
+    }
     const { success, output } = await runFilter(server, cell.document.getText());
     await execution.replaceOutput(output);
     execution.end(success, Date.now());
   };
   registerFilterCompletion(context, server);
+  registerMatrixCell(context, server);
   controller.executeHandler = async cells => {
     for (const cell of cells) {
       await runCell(cell);
@@ -340,6 +418,8 @@ export function registerFilterNotebook(context: vscode.ExtensionContext, server:
         void openFilterItem(event.message.path);
       } else if (event.message?.type === 'openDocument') {
         void vscode.commands.executeCommand('doorstop.openFilterAsDocument', event.message.uids);
+      } else if (event.message?.type === 'copy' && Array.isArray(event.message.uids) && event.message.uids.every((uid: unknown) => typeof uid === 'string')) {
+        void copyUids(event.message.uids as string[]);
       } else if (event.message?.type === 'apply' && typeof event.message.query === 'string' && Array.isArray(event.message.uids)) {
         void applyBatch(server, event.message.query, event.message.uids.map(String), onChanged);
       }

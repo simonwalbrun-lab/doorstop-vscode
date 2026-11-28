@@ -179,7 +179,7 @@ export class DoorstopServer {
   ): Promise<T> {
     if (method !== 'GET') {
       this.inflightGets.clear();
-      return parseBody<T>(await this.send(method, pathName, body));
+      return parseBody<T>(await this.send(method, pathName, body, options.signal));
     }
     if (options.signal) {
       return parseBody<T>(await this.send(method, pathName, body, options.signal));

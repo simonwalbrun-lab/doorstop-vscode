@@ -1,0 +1,78 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "doorstop-matrix.schema.json",
+  "title": "Doorstop test report matrix cell",
+  "description": "A matrix cell shows the items a filter matches (rows) at chosen repository states (columns): each cell holds one field of the item at that commit, green when valid, yellow when not. Syntax: specs/038-test-report-matrix/contracts/matrix-cell.md.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["columns", "show"],
+  "properties": {
+    "preset": {
+      "type": "string",
+      "description": "Start from a named preset in the `doorstop.matrix.presets` setting. Every section written in this cell replaces the preset's section of the same name.",
+      "examples": ["release"]
+    },
+    "scope": {
+      "type": "object",
+      "description": "The repository state the rows are taken from. Only commits reachable from it become columns (named `hashes` excepted).",
+      "additionalProperties": false,
+      "properties": {
+        "at": {
+          "type": "string",
+          "description": "A tag, branch or commit hash. Default: HEAD. The header shows the commit it resolved to.",
+          "examples": ["HEAD", "release/1.0"]
+        }
+      }
+    },
+    "filter": {
+      "description": "Which items become rows, written like a filter cell: one condition (`document == \"TSPEC\"`, `uid in [\"TSPEC-001\", \"TSPEC-007\"]`) or nested `and:` / `or:` / `not:` lists. Text values in double quotes. Without it every item is a row.",
+      "examples": ["document == \"TSPEC\""]
+    },
+    "columns": {
+      "type": "object",
+      "description": "Which repository states become columns: the union of the axes below, oldest left. At least one axis.",
+      "additionalProperties": false,
+      "properties": {
+        "tags": {
+          "description": "Tags matching a pattern (or a list of patterns); each tagged commit is a column labelled with the tag.",
+          "examples": ["release/*"]
+        },
+        "merges": {
+          "type": "boolean",
+          "description": "true: every merge commit (e.g. merged merge requests) is a column.",
+          "examples": [true]
+        },
+        "commits": {
+          "type": "boolean",
+          "description": "true: every commit is a column. Combine with `last:` on a long history.",
+          "examples": [true]
+        },
+        "hashes": {
+          "type": "array",
+          "description": "Commits named by hash, in double quotes.",
+          "examples": [["3f2a9c1", "8b7e0d4"]]
+        },
+        "last": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Keep only the newest N columns.",
+          "examples": [8]
+        }
+      }
+    },
+    "validity": {
+      "description": "When a cell counts as valid (green); otherwise it is invalid (yellow) and its tooltip lists the failed conditions. Same syntax as `filter:`, plus `suspect` (true when a link of the item is suspect: the linked item changed since the link was stamped). Quoted dates (\"2025-01-01\" or day.month.year \"1.1.2025\") compare as dates; dotted numbers (\"1.10\" > \"1.9\") as versions.",
+      "examples": ["suspect == false"]
+    },
+    "show": {
+      "type": "string",
+      "description": "The field each cell shows, e.g. result, executed_at, executed_by, run, tested_rev or status.",
+      "examples": ["result"]
+    },
+    "edit": {
+      "type": "array",
+      "description": "Edits for the ticked rows, applied with \"Apply to selected\" like a batch edit: `reset` (set the fields of the document's attribute defaults back to their defaults), `set`, `add`, `remove`, `appendEntry`, `removeEntry`.",
+      "examples": [["reset"]]
+    }
+  }
+}

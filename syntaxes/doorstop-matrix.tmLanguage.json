@@ -1,0 +1,6 @@
+{
+  "scopeName": "source.doorstop-matrix",
+  "patterns": [
+    { "include": "source.yaml" }
+  ]
+}
