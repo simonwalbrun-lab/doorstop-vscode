@@ -6,7 +6,8 @@ Documentation-only spec: these checks replace automated tests (Constitution VIII
 
 ```bash
 # SC-003 / FR-006: every image reference resolves and has alt text
-grep -oE '!\[[^]]*\]\([^)]+\)' doc/user-guide.md | while read -r m; do
+# (the path must contain a "/", so the placeholder `![name](link)` in object-storage.md is skipped)
+grep -ohE '!\[[^]]*\]\([^)]*/[^)]*\)' doc/user-guide.md doc/object-storage.md doc/filters.md doc/test-report-matrix.md | while read -r m; do
   alt=$(sed -E 's/!\[([^]]*)\].*/\1/' <<<"$m"); p=$(sed -E 's/.*\(([^)]+)\)/\1/' <<<"$m")
   [ -n "$alt" ] || echo "NO ALT: $m"; [ -f "doc/$p" ] || echo "MISSING: $p"
 done
@@ -28,4 +29,5 @@ Expected: no output from either.
 | 5 | Getting started and every feature section show at least one screenshot | FR-005, SC-001 |
 | 6 | Getting started covers prerequisites and first start | FR-007 |
 | 7 | Version line matches `package.json` version | FR-009 |
+| 9 | The three detail pages are linked from their guide sections, have How it works / Examples / Reference, and every in-page and cross-page link resolves | FR-010 |
 | 8 | `[manual]` A person new to the extension completes getting started + one feature section in < 15 min | SC-002 |

@@ -122,6 +122,18 @@ Capture in VS Code with the extension installed and a workspace on `testdata/reg
 
 ---
 
+## Phase 5: Detail pages (FR-010)
+
+Each page: `## How it works`, `## Examples`, `## Reference`; facts only from the listed specs and the server/extension code; images reused from `media/promotion/`.
+
+- [X] T029 [P] Write `doc/object-storage.md` from spec 035 (spec, data-model, contracts/user-interface.md, quickstart Garage/MinIO steps) and `src/attachments.ts`; image `16_test_report_2.gif`
+- [X] T030 [P] Write `doc/filters.md` from spec 022 `contracts/filter-syntax.md`, spec 036 FRs and `contracts/batch-edit.md`, and `reset` from spec 038; image `13_filter_view.png`
+- [X] T031 [P] Write `doc/test-report-matrix.md` from spec 038 (FRs, `contracts/matrix-cell.md`, research R1/R3/R4/R12) and `schemas/doorstop-matrix.schema.json`; image `17_test_report_matrix.png`
+- [X] T032 Add a "More details" link to each page in the Attachments, Filter Notebooks and Test Report Matrix sections of `doc/user-guide.md`
+- [X] T033 Run the automatic checks in [quickstart.md](quickstart.md) over `doc/user-guide.md` and the three pages
+
+---
+
 ## Dependencies & Execution Order
 
 - T001 → everything else.

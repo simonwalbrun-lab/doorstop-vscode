@@ -1,6 +1,6 @@
 # A4
 
-A copy of the [Fresh](../fresh-template) Doorstop HTML publish template, built
+A copy of the Fresh Doorstop HTML publish template (removed from the repository; last version in commit `fdece08`, `doc/fresh-template/`), built
 for one job: exporting a paginated, A4-sized **PDF with a running header and
 footer** — via `export-pdf.mjs` (Playwright), so it also runs headless in CI.
 
@@ -103,5 +103,5 @@ generates alongside it).
 
 Document header fields (Ref/By/Issue/Reviewer/Approver), images, custom
 attribute tables, known upstream quirks, and offline-font behavior are
-identical to Fresh and documented there: see
-[`../fresh-template/README.md`](../fresh-template/README.md).
+identical to Fresh and documented in its README, which is no longer in the
+repository: `git show fdece08:doc/fresh-template/README.md`.

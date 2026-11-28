@@ -318,9 +318,9 @@ Optional self-check (Git Bash, repository root), which should print nothing:
 ```bash
 for f in src/*.ts src/webview/* server/src/doorstop_server/*.py server/src/doorstop_server/routers/*.py; do
   case "$f" in *__init__.py) continue;; esac
-  grep -qF "$f" doc/architecture.md || echo "missing: $f"
+  grep -qF "$f" dev_input/architecture.md || echo "missing: $f"
 done
-grep -oE '(src|server)/[A-Za-z0-9_./-]+' doc/architecture.md | sort -u | while read p; do
+grep -oE '(src|server)/[A-Za-z0-9_./-]+' dev_input/architecture.md | sort -u | while read p; do
   [ -e "${p%.}" ] || echo "stale: $p"
 done
 ```

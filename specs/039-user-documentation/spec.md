@@ -62,6 +62,7 @@ A user wants to understand what the tool does on its own, beyond the steps they 
 - **FR-007**: The getting-started section MUST explain the prerequisites and the first start of the extension on a Doorstop project.
 - **FR-008**: The settings section MUST list every setting the extension contributes with its effect and default value.
 - **FR-009**: The documentation MUST state the extension version its content and screenshots reflect.
+- **FR-010**: Object storage, filters (incl. batch edit) and the test report matrix MUST each have a detail page next to the guide, linked from the guide's section, that explains how the feature works, gives worked examples, and lists every setting, key, operator or operation of that feature. Detail pages reuse existing screenshots.
 
 ### Key Entities
 
