@@ -1,19 +1,24 @@
 <!-- markdownlint-configure-file { "MD024": { "siblings_only": true } } -->
 # Filters and Batch Edit
 
-Details for the [Filter Notebooks](user-guide.md#filter-notebooks) section of the user guide: how a filter is evaluated, the full syntax, and how batch edit changes the matched items. For filters over the git history see [Test Report Matrix](test-report-matrix.md).
+Query items with YAML filters, like Obsidian Bases, in a filter notebook. Each cell is one filter; running it lists the matching items as a table. A batch edit changes the matched items. For filters over the git history see [Test Report Matrix](test-report-matrix.md).
 
-![Filter notebook with a nested filter and its result table](images/13_filter_view.png)
+![Filter notebook with a nested filter and its result table](../images/13_filter_view.png)
 
-## How it works
+## How to use
+
+1. Run **Doorstop: New Filter Notebook**. The new notebook (`*.doorstop-filter`) starts with a cheat sheet, two filter examples and a [matrix](test-report-matrix.md) example.
+2. Write a filter in a cell, e.g. `reviewed == false`, and run it with ▶ or `Ctrl+Enter`. `Ctrl+Space` completes keys, attributes, operators, document prefixes, UIDs and existing values. More in [Examples](#examples) and the [Reference](#reference).
+3. Click a UID in the result to open the item. Click **Open as document** to edit all matched items in a [Document View](document-view.md).
+4. To change the matched items, add an `edit:` list next to `filters:` (see [Batch edit](#batch-edit)), run the cell, tick the rows to change, press **Apply to selected** and confirm.
+
+## How it behaves
 
 ### Notebook, cells and results
 
-- A filter notebook is a `*.doorstop-filter` file. **Doorstop: New Filter Notebook** creates one with a cheat sheet, two filter examples and one matrix example.
 - Each code cell holds exactly one filter, written in YAML. `#` starts a comment.
-- Running a cell (▶ or `Ctrl+Enter`) sends its text to the Doorstop server, which checks it against every item of the project as stored on disk. Only that cell's output changes.
-- The result is a table, sorted by document and then by level. Click a UID to open the item; if the item was deleted in the meantime, a message says so.
-- **Open as document** opens all matched items in one [Document View](user-guide.md#document-view).
+- Running a cell sends its text to the Doorstop server, which checks it against every item of the project as stored on disk. Running only reads, and only that cell's output changes.
+- The result is a table, sorted by document and then by level. Click a UID to open the item; if the item was deleted in the meantime, a message says so. A filter that matches nothing says that no items matched.
 - The notebook file stores your filters, not their results. Reopening a notebook shows the cells without output until you run them.
 
 ### How conditions match
@@ -95,9 +100,9 @@ uid in ["REQ-001", "REQ-002"]
 
 ## Batch edit
 
-### How it works
+### How it behaves
 
-Add an `edit:` list next to `filters:` to change the matched items. The cell's result then has a checkbox in every row (all ticked at first, plus one box to tick or untick all) and an **Apply to selected** button.
+Add an `edit:` list next to `filters:` to change the matched items. The cell's result then has a checkbox in every row (all ticked at first, plus one box to tick or untick all) and an **Apply to selected** button. Without an `edit:` section the result has no checkboxes.
 
 When you press **Apply to selected**:
 

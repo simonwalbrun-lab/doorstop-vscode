@@ -1,10 +1,28 @@
-# Attachments and Object Storage
+# Test Results and Attachments
 
-Details for the [Attachments](user-guide.md#attachments) section of the user guide: where a pasted or dropped file ends up, how it is named and linked, how to connect an S3-compatible object storage such as MinIO or Garage, and what happens when something fails.
+Record test results in an item's text: tick task-list checkboxes and attach evidence from the clipboard. Large files can go to an S3-compatible object storage such as MinIO or Garage instead of the repository.
 
-![Pasting a file into an item's text: it is uploaded to the object storage and a link is inserted](images/16_test_report_2.gif)
+From clipboard to the `assets` folder:
+![An item with a ticked test step and an inserted attachment link](../images/16_test_report_1.gif)
 
-## How it works
+From clipboard to object storage, e.g. MinIO:
+![Pasting a file into an item's text: it is uploaded to the object storage and a link is inserted](../images/16_test_report_2.gif)
+
+## How to use
+
+1. **Checkboxes**: in an item's text, click inside the `[ ]` of a task line (`- [ ] Login works`) to tick it; click again to untick. This also works in the Document View. Save as usual.
+2. **Attachments**: in an item's text, paste a file copied in the file manager, paste a screenshot, or drag files in while holding **Shift** (without Shift, VS Code just opens the file).
+3. **Object storage** (optional, for large files):
+   1. Set `doorstop.attachments.storage` to `objectStorage`.
+   2. In your **User** settings, set `doorstop.attachments.objectStorage.endpoint`, and `.region` if your storage needs another one than `us-east-1`.
+   3. Set `.bucket`, optionally `.prefix`, `.thresholdMB` and `.publicUrl`.
+   4. Run **Doorstop: Set Object Storage Credentials** once and enter your access keys.
+
+   Step-by-step setups for [MinIO](#minio) and [Garage](#garage) are below.
+
+## How it behaves
+
+Ticking a checkbox changes only the editor text; undo works and nothing is written until you save.
 
 ### Where a file goes
 
@@ -93,19 +111,3 @@ Without `publicUrl`, the link would point at the S3 API (`http://localhost:3900/
 ### Only large files outside the repository
 
 Keep small evidence (logs, screenshots) in git and move only big files (videos, dumps) out: `storage` = `objectStorage`, `thresholdMB` = `10`. Everything up to 10 MB still goes to `assets/`.
-
-## Reference
-
-| Setting | Default | Where to set | Meaning |
-| --- | --- | --- | --- |
-| `doorstop.attachments.storage` | `assets` | User or workspace | `assets` or `objectStorage` |
-| `doorstop.attachments.objectStorage.thresholdMB` | `10` | User or workspace | Files larger than this go to the object storage; `0` = every file. Only with `objectStorage`. |
-| `doorstop.attachments.objectStorage.endpoint` | empty | User / Remote only | Storage address, e.g. `https://minio.example.com:9000` |
-| `doorstop.attachments.objectStorage.region` | `us-east-1` | User / Remote only | Signing region; Garage: its `s3_region` |
-| `doorstop.attachments.objectStorage.bucket` | empty | User or workspace | Bucket for uploads |
-| `doorstop.attachments.objectStorage.prefix` | empty | User or workspace | Put before every key, e.g. `reports/` |
-| `doorstop.attachments.objectStorage.publicUrl` | empty | User or workspace | Address readers open files from; empty = `{endpoint}/{bucket}/{key}` |
-
-| Command | What it does |
-| --- | --- |
-| **Doorstop: Set Object Storage Credentials** | Asks for the access key and the secret key and stores them in VS Code's secret storage |

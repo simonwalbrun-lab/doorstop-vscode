@@ -1,12 +1,19 @@
 # Test Report Matrix
 
-Details for the [Test Report Matrix](user-guide.md#test-report-matrix) section of the user guide: how a matrix cell reads the git history, how each cell is evaluated, and every key of the cell. The matrix uses the filter syntax described in [Filters and Batch Edit](filters.md).
+A matrix answers: "Which result did each test have at each repository state, and was that result still valid there?" It is a cell in a [filter notebook](filters.md) with the language `doorstop-matrix`. Rows are the items the filter matches; columns are commits. The matrix uses the [filter syntax](filters.md#reference).
 
-![Test report matrix: rows of test items, columns of commits, green and yellow cells](images/17_test_report_matrix.png)
+![Test report matrix: rows of test items, columns of commits, green and yellow cells](../images/17_test_report_matrix.png)
 
-## How it works
+## How to use
 
-A matrix answers: "Which result did each test have at each repository state, and was that result still valid there?" It is a cell in a filter notebook with the language `doorstop-matrix`.
+1. In a filter notebook, add a code cell and set its language to `doorstop-matrix` (the notebook from **Doorstop: New Filter Notebook** already contains an example).
+2. Write the cell: `filter:` selects the rows, `columns:` the repository states, `show:` the field shown in each cell and `validity:` when a cell is green. Start from one of the [Examples](#examples); hover a key for help, `Ctrl+Space` completes keys and values.
+3. Run the cell.
+4. Hover a yellow cell to see why it is not valid. Click a UID to open the item.
+5. Click **Copy UIDs** to copy the rows as a comma-separated run list.
+6. Add an `edit:` list (e.g. `- reset` to the document's attribute defaults) to change the row items, like batch edit.
+
+## How it behaves
 
 ### Rows
 
