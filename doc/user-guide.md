@@ -1,11 +1,11 @@
 <!-- markdownlint-configure-file { "MD024": { "siblings_only": true } } -->
 # Doorstop for VS Code - User Guide
 
-Written for extension version 0.5.0 plus the changes listed under "Unreleased" in the [changelog](../CHANGELOG.md) (e.g. the test report matrix).
+Written for extension version 1.0.0. See the [changelog](https://github.com/simonwalbrun-lab/doorstop-vscode/blob/main/CHANGELOG.md) for what changed between versions.
 
-This guide explains how to use each part of the extension and what it does on its own. For a one-page overview see the [README](../README.md).
+This guide explains how to use each part of the extension and what it does on its own. For a one-page overview see the [README](https://github.com/simonwalbrun-lab/doorstop-vscode/blob/main/README.md).
 
-![Overview: Doorstop explorer in the side bar, a canvas, a requirement in the editor and the Problems panel](../media/promotion/01_overview.png)
+![Overview: Doorstop explorer in the side bar, a canvas, a requirement in the editor and the Problems panel](images/01_overview.png)
 
 ## Contents
 
@@ -27,13 +27,13 @@ This guide explains how to use each part of the extension and what it does on it
 
 The extension works on [Doorstop](https://doorstop.readthedocs.io/) projects: requirements stored as one file per item, grouped into documents, in a git repository.
 
-![First start: the offer to install doorstop-vscode-server and the Doorstop view in the side bar](../media/promotion/14_getting_started.png)
+![First start: the offer to install doorstop-vscode-server and the Doorstop view in the side bar](images/14_getting_started.png)
 
 ### What you need
 
 - VS Code 1.97 or later with the [Python extension](https://marketplace.visualstudio.com/items?itemName=ms-python.python)
 - Python 3.9 or later, selected as the interpreter in VS Code
-- The Python package `doorstop-vscode-server` 0.4.0 or later - the extension offers to install it
+- The Python package `doorstop-vscode-server` 0.5.0 or later - the extension offers to install it
 - Node.js 18 or later - only for publishing PDFs
 - A folder under git version control
 
@@ -57,9 +57,9 @@ The extension works on [Doorstop](https://doorstop.readthedocs.io/) projects: re
 
 The Explorer shows every document and its items in the side bar, ordered by level, and the Commands view next to it holds the project-wide actions.
 
-![Doorstop Explorer with documents and their items](../media/promotion/08_explorer_view.png)
+![Doorstop Explorer with documents and their items](images/08_explorer_view.png)
 
-![Commands view with Create, Reorder, Import, Export and Publish](../media/promotion/07_explorer_commands.png)
+![Commands view with Create, Reorder, Import, Export and Publish](images/07_explorer_commands.png)
 
 ### How to use
 
@@ -84,7 +84,7 @@ The Explorer shows every document and its items in the side bar, ordered by leve
    - **Generate Status Report** - a Markdown report with charts of items, problems and changes.
    - **New Diagram** - see [Canvas](#canvas).
 
-![Navigating the Explorer: the tree follows the item opened in the editor](../media/promotion/06-treeview-navigation.gif)
+![Navigating the Explorer: the tree follows the item opened in the editor](images/06-treeview-navigation.gif)
 
 ### How it behaves
 
@@ -99,7 +99,7 @@ The Explorer shows every document and its items in the side bar, ordered by leve
 
 The Document View shows a whole document, a section of it, or a filter result as one Markdown file. You edit headers and text there; saving writes back to the individual item files.
 
-![A document opened as one Markdown file, one heading per item](../media/promotion/15_document_view.png)
+![A document opened as one Markdown file, one heading per item](images/15_document_view.png)
 
 ### How to use
 
@@ -125,7 +125,7 @@ The Document View shows a whole document, a section of it, or a filter result as
 
 The canvas places requirements on a board, shows their links and lets you edit links visually. A canvas is saved as a `*.doorstop.json` file.
 
-![Canvas with items, their links and the ghost preview of linked items](../media/promotion/00_canvas_with_ghost.gif)
+![Canvas with items, their links and the ghost preview of linked items](images/00_canvas_with_ghost.gif)
 
 ### How to use
 
@@ -150,7 +150,7 @@ The canvas places requirements on a board, shows their links and lets you edit l
 
 The extension runs Doorstop's own validation and shows each problem at the field that causes it, and in the Problems panel.
 
-![Doorstop problems in the Problems panel](../media/promotion/09_problem_report.png)
+![Doorstop problems in the Problems panel](images/09_problem_report.png)
 
 ### How to use
 
@@ -161,7 +161,7 @@ The extension runs Doorstop's own validation and shows each problem at the field
 5. Click the **Problems** button in the Explorer title bar to cycle **Automatic** → **On demand** → **Off**.
 6. Untick problem kinds you don't want to see in the setting `doorstop.problems`.
 
-![Quick fix: Do Review and Clear Suspect Link](../media/promotion/08_review_and_clear.gif)
+![Quick fix: Do Review and Clear Suspect Link](images/08_review_and_clear.gif)
 
 ### How it behaves
 
@@ -175,7 +175,7 @@ The extension runs Doorstop's own validation and shows each problem at the field
 
 Follow links between requirements in both directions.
 
-![Peek references of a requirement](../media/promotion/10_editor_in_editor_references.png)
+![Peek references of a requirement](images/10_editor_in_editor_references.png)
 
 ### How to use
 
@@ -184,9 +184,9 @@ Follow links between requirements in both directions.
 3. Hover over a UID to preview that item, including its links.
 4. To trace up- and downstream, click **Show Call Hierarchy** on an item in the Explorer, or right-click in an item file and choose **Show Call Hierarchy**. Expand entries to follow the chain further; click an entry to open it.
 
-![Show Call Hierarchy on an item in the Explorer](../media/promotion/11_reference_call_entry_point.png)
+![Show Call Hierarchy on an item in the Explorer](images/11_reference_call_entry_point.png)
 
-![Call hierarchy of a requirement, upstream and downstream](../media/promotion/12_refence_call.png)
+![Call hierarchy of a requirement, upstream and downstream](images/12_refence_call.png)
 
 ### How it behaves
 
@@ -198,7 +198,7 @@ Follow links between requirements in both directions.
 
 Help while editing an item file.
 
-![Autocompletion of links in an item file](../media/promotion/05_autocomplete.gif)
+![Autocompletion of links in an item file](images/05_autocomplete.gif)
 
 ### How to use
 
@@ -226,10 +226,10 @@ Record results in an item's text: attach evidence from clipboard.
 More details: [Attachments and Object Storage](object-storage.md).
 
 From clipboard to assets folder:
-![An item with a ticked test step and an inserted attachment link](../media/promotion/16_test_report_1.gif)
+![An item with a ticked test step and an inserted attachment link](images/16_test_report_1.gif)
 
 From clipboard to object storage e.g. MinIO:
-![An item with a ticked test step and an inserted attachment link](../media/promotion/16_test_report_2.gif)
+![An item with a ticked test step and an inserted attachment link](images/16_test_report_2.gif)
 
 ### How to use
 
@@ -255,7 +255,7 @@ Query items with YAML filters, like Obsidian Bases. Each cell is one filter; run
 
 More details: [Filters and Batch Edit](filters.md).
 
-![Filter notebook with a nested filter and its result table](../media/promotion/13_filter_view.png)
+![Filter notebook with a nested filter and its result table](images/13_filter_view.png)
 
 ### How to use
 
@@ -299,7 +299,7 @@ A notebook cell in the language `doorstop-matrix` shows which result each test h
 
 More details: [Test Report Matrix](test-report-matrix.md).
 
-![Test report matrix: rows of test items, columns of commits, green and yellow cells](../media/promotion/17_test_report_matrix.png)
+![Test report matrix: rows of test items, columns of commits, green and yellow cells](images/17_test_report_matrix.png)
 
 ### How to use
 
@@ -340,7 +340,7 @@ More details: [Test Report Matrix](test-report-matrix.md).
 
 Discuss items in the issue tracker of your repository, from VS Code or the browser. Every issue whose title matches the naming template for an item (default `{uid}:{summary}`, e.g. `REQ-001: wording`) is shown as a comment thread at the top of that item's file.
 
-![An item file with an issue thread at the top: the issue text, its comments and the Reply, Close Issue and Open in Browser buttons](../media/promotion/20_issue_comments.png)
+![An item file with an issue thread at the top: the issue text, its comments and the Reply, Close Issue and Open in Browser buttons](images/20_issue_comments.png)
 
 ### How to use
 
@@ -372,7 +372,7 @@ Discuss items in the issue tracker of your repository, from VS Code or the brows
 
 Publish documents as HTML, LaTeX or PDF, one at a time or all at once, including the traceability matrix.
 
-![Publish in the Commands view with the format choice](../media/promotion/18_publish.png)
+![Publish in the Commands view with the format choice](images/18_publish.png)
 
 ### How to use
 
@@ -395,7 +395,7 @@ To produce the same PDFs in a GitLab or GitHub pipeline, see [Publish as PDF](pu
 
 All settings are under **Settings** → **Extensions** → **Doorstop**, or search for `doorstop`.
 
-![VS Code Settings editor filtered to Doorstop settings](../media/promotion/19_settings.png)
+![VS Code Settings editor filtered to Doorstop settings](images/19_settings.png)
 
 | Setting | Default | Effect |
 | --- | --- | --- |

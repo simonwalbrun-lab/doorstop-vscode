@@ -2,7 +2,7 @@
 
 Details for the [Test Report Matrix](user-guide.md#test-report-matrix) section of the user guide: how a matrix cell reads the git history, how each cell is evaluated, and every key of the cell. The matrix uses the filter syntax described in [Filters and Batch Edit](filters.md).
 
-![Test report matrix: rows of test items, columns of commits, green and yellow cells](../media/promotion/17_test_report_matrix.png)
+![Test report matrix: rows of test items, columns of commits, green and yellow cells](images/17_test_report_matrix.png)
 
 ## How it works
 

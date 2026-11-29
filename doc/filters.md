@@ -3,7 +3,7 @@
 
 Details for the [Filter Notebooks](user-guide.md#filter-notebooks) section of the user guide: how a filter is evaluated, the full syntax, and how batch edit changes the matched items. For filters over the git history see [Test Report Matrix](test-report-matrix.md).
 
-![Filter notebook with a nested filter and its result table](../media/promotion/13_filter_view.png)
+![Filter notebook with a nested filter and its result table](images/13_filter_view.png)
 
 ## How it works
 

@@ -3,7 +3,7 @@
 Manage, view and navigate [Doorstop](https://doorstop.readthedocs.io/) requirements without leaving VS Code.
 Every Doorstop command is available where you need it: in the explorer, in the editor and on a visual canvas.
 
-<img src="media/promotion/01_overview.png" alt="Overview: explorer, canvas, editor and problems panel" width=600>
+<img src="doc/images/01_overview.png" alt="Overview: explorer, canvas, editor and problems panel" width=600>
 
 ## Quick Start
 
@@ -20,7 +20,7 @@ Step-by-step instructions with screenshots: [User Guide](doc/user-guide.md)
 
 All documents and items in the side bar.
 
-<img src="media/promotion/08_explorer_view.png" alt="Doorstop explorer" width=600>
+<img src="doc/images/08_explorer_view.png" alt="Doorstop explorer" width=600>
 
 - Items ordered by level, one list per document
 - Add, Derive, Review, Link and Clear Suspect per item
@@ -28,7 +28,7 @@ All documents and items in the side bar.
 - **Commands** view: Create, Reorder, Import, Export, Publish
 - **Generate Status Report**: Mermaid charts of items, problems, changes
 
-<img src="media/promotion/06-treeview-navigation.gif" alt="Explorer navigation" width=600>
+<img src="doc/images/06-treeview-navigation.gif" alt="Explorer navigation" width=600>
 
 ### Document View
 
@@ -45,7 +45,7 @@ Edit a whole document as one markdown file - no YAML.
 
 Place requirements on a canvas and work with them visually.
 
-<img src="media/promotion/00_canvas_with_ghost.gif" alt="Canvas with ghost preview" width=600>
+<img src="doc/images/00_canvas_with_ghost.gif" alt="Canvas with ghost preview" width=600>
 
 - Add, create linked and remove items
 - Create and remove links
@@ -57,22 +57,22 @@ Place requirements on a canvas and work with them visually.
 
 Doorstop's own validation, inline at the affected field.
 
-<img src="media/promotion/09_problem_report.png" alt="Doorstop problems in the Problems panel" width=600>
+<img src="doc/images/09_problem_report.png" alt="Doorstop problems in the Problems panel" width=600>
 
 - **Do Review** and **Clear Suspect Link(s)** via `Ctrl+.`
 - Checks in the background on save; **Refresh** re-checks
 - The eye button in the tree view cycles **Automatic** / **On demand** / **Off** (`doorstop.problemReporting`)
 
-<img src="media/promotion/08_review_and_clear.gif" alt="Quick fix: Do Review and Clear Suspect Link" width=600>
+<img src="doc/images/08_review_and_clear.gif" alt="Quick fix: Do Review and Clear Suspect Link" width=600>
 
 ### Navigation & Traceability
 
 - `F12` jumps to a linked item, `Shift+F12` lists references
 - Call hierarchy traces items up- and downstream
 
-<img src="media/promotion/10_editor_in_editor_references.png" alt="Peek references of a requirement" width=600>
+<img src="doc/images/10_editor_in_editor_references.png" alt="Peek references of a requirement" width=600>
 
-<img src="media/promotion/12_refence_call.png" alt="Call hierarchy of a requirement" width=600>
+<img src="doc/images/12_refence_call.png" alt="Call hierarchy of a requirement" width=600>
 
 ### Editor Integration
 
@@ -81,7 +81,7 @@ Doorstop's own validation, inline at the affected field.
 - **Quick entry:** field values from team value lists, the current date and time, or values other items already use; also in document views, and filter notebooks respect the lists
 - **Hover:** preview any linked item
 
-<img src="media/promotion/05_autocomplete.gif" alt="Autocompletion of links" width=600>
+<img src="doc/images/05_autocomplete.gif" alt="Autocompletion of links" width=600>
 
 ### Test Reports: Checkboxes and Attachments
 
@@ -94,7 +94,7 @@ Doorstop's own validation, inline at the affected field.
 
 Query items with YAML filters, like Obsidian Bases. Run a cell, get a table.
 
-<img src="media/promotion/13_filter_view.png" alt="Filter notebook with a nested filter and its result table" width=600>
+<img src="doc/images/13_filter_view.png" alt="Filter notebook with a nested filter and its result table" width=600>
 
 - Groups: `and:`, `or:`, `not:`, `hasChild:`, `hasParent:`
 - Operators: `==` `!=` `<` `<=` `>` `>=`, `.contains()`, `.startsWith()`, `.isEmpty()`, `.isNotEmpty()`
@@ -179,7 +179,7 @@ Discuss items next to the repository, with or without VS Code. Every issue whose
 ## Requirements
 
 - VS Code ≥ 1.97 with the Python extension
-- Python ≥ 3.9 with `doorstop-vscode-server` ≥ 0.4.0 (installed on request)
+- Python ≥ 3.9 with `doorstop-vscode-server` ≥ 0.5.0 (installed on request)
 - Node.js ≥ 18 - only for PDF publishing
 
 ## Links

@@ -2,7 +2,7 @@
 
 All notable changes to this project will be documented in this file.
 
-## [Unreleased]
+## [1.0.0] - 2026-11-29
 
 ### Added
 
@@ -14,7 +14,8 @@ All notable changes to this project will be documented in this file.
 
 ### Changed
 
-- Requires `doorstop-vscode-server` with `POST /matrix` (this release's server)
+- First stable release: no longer marked as Preview in the Marketplace
+- **Breaking:** requires `doorstop-vscode-server` 0.5.0 or newer (for the test report matrix). Run `pip install --upgrade doorstop-vscode-server` in the active Python environment, then *Doorstop: Restart Extension*
 
 ## [0.5.0] - 2026-11-04
 

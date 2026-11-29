@@ -2,7 +2,7 @@
 
 Details for the [Attachments](user-guide.md#attachments) section of the user guide: where a pasted or dropped file ends up, how it is named and linked, how to connect an S3-compatible object storage such as MinIO or Garage, and what happens when something fails.
 
-![Pasting a file into an item's text: it is uploaded to the object storage and a link is inserted](../media/promotion/16_test_report_2.gif)
+![Pasting a file into an item's text: it is uploaded to the object storage and a link is inserted](images/16_test_report_2.gif)
 
 ## How it works
 

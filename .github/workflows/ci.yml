@@ -78,6 +78,20 @@ jobs:
       - run: pip install -e "./server[dev]"
       - run: pytest server/tests
 
+  # Read the Docs builds and hosts the site itself (.readthedocs.yaml); this job
+  # runs the same strict build so broken links or pages fail the PR.
+  docs:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: doc/requirements.txt
+      - run: pip install -r doc/requirements.txt
+      - run: mkdocs build --strict
+
   # Same lint as the server repo's own CI, so a server change made here
   # cannot merge with lint red. Run from server/ so pyproject.toml applies.
   server-lint:
