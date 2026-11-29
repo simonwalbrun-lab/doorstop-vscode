@@ -3,6 +3,7 @@ import * as vscode from 'vscode';
 import { DoorstopIndex, getItemTitle, loadDoorstopIndex } from './doorstopIndex';
 import { DoorstopServer } from './doorstopServer';
 import { FilterVocabulary } from './doorstopTypes';
+import { MATRIX_LANGUAGE, matrixPresets, schemaNode } from './matrixCell';
 import { filterValues, readQuickEntrySettings } from './quickEntry';
 import { measure } from './timing';
 
@@ -51,11 +52,15 @@ const EDIT_OPERATIONS: [string, string][] = [
   ['appendEntry', 'appendEntry: {${1:field}: "${2:entry}"}'],
   ['removeEntry', 'removeEntry: {${1:field}: "${2:entry}"}'],
   ['generateChildren', 'generateChildren: {document: "$1"}'],
+  ['reset', 'reset'],
 ];
 // Standard attributes a batch may change, with `set` only (FR-012).
 const SETTABLE_STANDARD = ['active', 'normative', 'derived', 'level', 'text', 'ref'];
 const GENERATE_KEYS = ['document', 'force', 'blank'];
 const EDIT_OPERATION = /\b(set|add|remove|appendEntry|removeEntry|generateChildren)\s*:/g;
+// Matrix cells (spec 038): filter-cell keys that do not exist there, and the virtual attribute.
+const NOT_IN_MATRIX = new Set(['filters:', 'order:', 'edit:']);
+const MATRIX_ATTRIBUTES = ['suspect'];
 const EDIT_LIST_ENTRY = /^\s*-\s+([\w-]*)$/;
 const EDIT_VALUE = new RegExp(`(${NAME})\\s*:\\s+([^,{}\\[\\]]*)$`);
 const EDIT_FIELD = /(?:[{,]\s*|^\s+)([\w-]*)$/;
@@ -130,6 +135,14 @@ export class FilterCompletionProvider implements vscode.CompletionItemProvider {
     if (inEditSection(document, position.line, before)) {
       return this.completeEdit(document, position.line, before, replacing);
     }
+    const matrix = document.languageId === MATRIX_LANGUAGE;
+    const extra = matrix ? MATRIX_ATTRIBUTES : [];
+    if (matrix) {
+      const done = await this.completeMatrix(document, position.line, before, replacing);
+      if (done) {
+        return done;
+      }
+    }
 
     const value = VALUE_AFTER_OPERATOR.exec(before) ?? VALUE_IN_METHOD.exec(before);
     if (value) {
@@ -156,7 +169,7 @@ export class FilterCompletionProvider implements vscode.CompletionItemProvider {
 
     const inlineOrder = INLINE_ORDER.exec(before);
     if (inlineOrder) {
-      return this.attributeItems(replacing(inlineOrder[1]));
+      return this.attributeItems(replacing(inlineOrder[1]), extra);
     }
     const lineStart = LINE_START.exec(before);
     if (lineStart) {
@@ -166,12 +179,43 @@ export class FilterCompletionProvider implements vscode.CompletionItemProvider {
       }
       // A cell has one `edit:` section (spec 036 US5).
       const hasEdit = /^edit\s*:/m.test(document.getText());
-      const keys = KEY_SNIPPETS.filter(([label]) => !(hasEdit && label === 'edit:'))
+      const keys = KEY_SNIPPETS.filter(([label]) => !(hasEdit && label === 'edit:') && !(matrix && NOT_IN_MATRIX.has(label)))
         .map(([label, body]) => item(label, vscode.CompletionItemKind.Keyword, range, body));
-      return [...keys, ...await this.attributeItems(range)];
+      return [...keys, ...await this.attributeItems(range, extra)];
     }
     const afterKey = AFTER_KEY.exec(before);
-    return afterKey ? this.attributeItems(replacing(afterKey[1])) : undefined;
+    return afterKey ? this.attributeItems(replacing(afterKey[1]), extra) : undefined;
+  }
+
+  /**
+   * Matrix cell keys from the schema, `show:` field names and `preset:` names (spec 038 FR-018);
+   * undefined inside `filter:` / `validity:`, which complete like filter cells.
+   */
+  private async completeMatrix(
+    document: vscode.TextDocument,
+    line: number,
+    before: string,
+    replacing: (typed: string) => vscode.Range
+  ): Promise<vscode.CompletionItem[] | undefined> {
+    const keys = (path: string[], typed: string) => Object.keys(schemaNode(path)?.properties ?? {})
+      .map(key => item(`${key}:`, vscode.CompletionItemKind.Keyword, replacing(typed), `${key}: $0`));
+    const topKey = /^([\w-]*)$/.exec(before);
+    if (topKey) {
+      return keys([], topKey[1]);
+    }
+    const value = /^(show|preset)\s*:\s*([\w-]*)$/.exec(before);
+    if (value) {
+      const range = replacing(value[2]);
+      return value[1] === 'preset'
+        ? Object.keys(matrixPresets()).map(name => item(name, vscode.CompletionItemKind.Constant, range))
+        : this.attributeItems(range);
+    }
+    const section = topSection(document, line);
+    if (section === 'columns' || section === 'scope') {
+      const child = /^\s+([\w-]*)$/.exec(before);
+      return child ? keys([section], child[1]) : [];
+    }
+    return undefined;
   }
 
   private async completeEdit(
@@ -220,9 +264,9 @@ export class FilterCompletionProvider implements vscode.CompletionItemProvider {
     return EDIT_FIELD.test(before) && operation ? fields(operation) : [];
   }
 
-  private async attributeItems(range: vscode.Range): Promise<vscode.CompletionItem[]> {
+  private async attributeItems(range: vscode.Range, extra: string[] = []): Promise<vscode.CompletionItem[]> {
     const { attributes } = await this.load();
-    const names = [...new Set([...STANDARD_ATTRIBUTES, ...Object.keys(attributes)])];
+    const names = [...new Set([...STANDARD_ATTRIBUTES, ...extra, ...Object.keys(attributes)])];
     return names.map(name => item(name, vscode.CompletionItemKind.Field, range));
   }
 }
@@ -259,6 +303,17 @@ function valueItems(
     }
     return completion;
   });
+}
+
+/** The top-level key of the section `line` belongs to (matrix cells). */
+function topSection(document: vscode.TextDocument, line: number): string | undefined {
+  for (let above = line - 1; above >= 0; above--) {
+    const key = /^([A-Za-z_][\w-]*)\s*:/.exec(document.lineAt(above).text);
+    if (key) {
+      return key[1];
+    }
+  }
+  return undefined;
 }
 
 /** True when the cursor is inside the cell's top-level `edit:` section. */
@@ -314,7 +369,7 @@ export function registerFilterCompletion(context: vscode.ExtensionContext, serve
     watcher.onDidCreate(invalidate),
     watcher.onDidDelete(invalidate),
     vscode.languages.registerCompletionItemProvider(
-      { notebookType: 'doorstop-filter', language: 'yaml' },
+      [{ notebookType: 'doorstop-filter', language: 'yaml' }, { notebookType: 'doorstop-filter', language: MATRIX_LANGUAGE }],
       provider,
       '"', '.', ' ', '-'
     )

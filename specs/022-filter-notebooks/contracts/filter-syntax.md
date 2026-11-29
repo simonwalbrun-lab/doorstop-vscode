@@ -16,6 +16,7 @@ filter      := expression                       # YAML string
              | { hasParent: filter }            # some direct parent matches
 
 expression  := attribute OP literal
+             | attribute in [literal, ...]         # equals one of them (spec 038)
              | attribute "." method "(" [literal] ")"
 
 OP          := == | != | < | <= | > | >=

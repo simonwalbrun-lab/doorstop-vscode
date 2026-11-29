@@ -2,7 +2,20 @@
 
 All notable changes to this project will be documented in this file.
 
-## [Unreleased]
+## [1.0.0] - 2026-11-29
+
+### Added
+
+- Test report matrix: a `doorstop-matrix` cell in filter notebooks shows the filtered items at past repository states (tags, merge commits, every commit or named hashes), one field per cell, green when valid and yellow when not, with the causes in the tooltip; copy the row UIDs as a run list, `edit:` the rows, presets in `doorstop.matrix.presets`. New filter notebooks include an example
+- Filters: `uid in ["REQ-001", "REQ-002"]`
+- Batch edit: `reset` sets the fields of the document's attribute defaults back to their defaults
+- User guide with screenshots: [doc/user-guide.md](doc/user-guide.md) explains how to use each feature and what it does
+- Comments on items through GitHub / GitLab issues: issues named by `doorstop.issueComments.titleTemplate` (default `{uid}:{summary}`) are comment threads in the item's file. Reply from VS Code or the browser, and start a discussion from the gutter **+**: a new issue with labels that holds the item file, with your text as its first comment. **Resend** a reply or issue that could not be sent, **Close Issue** and **Open in Browser** from the thread. Filter by state and labels (closed issues are hidden by default). Sign-in uses VS Code's GitHub / GitHub Enterprise accounts or the GitLab Workflow extension (gitlab.com and self-hosted); no token is stored. Turn it off with `doorstop.issueComments.enabled`
+
+### Changed
+
+- First stable release: no longer marked as Preview in the Marketplace
+- **Breaking:** requires `doorstop-vscode-server` 0.5.0 or newer (for the test report matrix). Run `pip install --upgrade doorstop-vscode-server` in the active Python environment, then *Doorstop: Restart Extension*
 
 ## [0.5.0] - 2026-11-04
 

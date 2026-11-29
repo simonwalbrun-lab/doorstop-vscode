@@ -1,0 +1,26 @@
+site_name: Doorstop for VS Code
+repo_url: https://github.com/simonwalbrun-lab/doorstop-vscode
+edit_uri: edit/main/doc/
+docs_dir: doc
+theme: readthedocs
+
+nav:
+  - Home: index.md
+  - User Guide: user-guide.md
+  - Filters and Batch Edit: filters.md
+  - Test Report Matrix: test-report-matrix.md
+  - Attachments and Object Storage: object-storage.md
+  - Publish as PDF: publish-pdf.md
+
+# PDF export templates and tooling live under doc/ but are not pages.
+exclude_docs: |
+  a4-template/
+  pdf_template/
+
+markdown_extensions:
+  - toc:
+      permalink: true
+      # GitHub-style anchors, so the same links work on GitHub and on Read the Docs
+      slugify: !!python/object/apply:pymdownx.slugs.slugify
+        kwds:
+          case: lower

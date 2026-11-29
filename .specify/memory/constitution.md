@@ -1,44 +1,17 @@
 <!--
 Sync Impact Report
 ==================
-Version change: 1.7.0 → 2.0.0
-Rationale for 2.0.0: MAJOR. Rules were removed or redefined, not only added:
-Principle I loses the 20% response-time rule and the CPython advice (both now
-live only in spec 032); Principle VIII gains an exemption for
-documentation-only specs; the diagram-persistence and vis-network constraints
-leave the constitution. Four principles (IX–XII) are also added.
+Version change: 2.0.0 → 2.0.1
+Rationale for 2.0.1: PATCH. The architecture document moved from
+doc/architecture.md to dev_input/architecture.md; Additional Constraints now
+names the new path. No rule changed.
 
-Modified principles:
-  - I. Server Is the Single Source of Truth (background work and cancellation
-    cut to three rules; 20% figure, measurement and GIL advice moved to spec 032)
-  - III. All Features Must Include Error Handling (rationale cut to one sentence)
-  - V. Typed, Linted, and Tested Before It Ships (typed ESLint config,
-    no-floating-promises, --max-warnings 0, windows-latest, minimum VS Code
-    version, audit gate; rationale trimmed)
-  - VI. Every Feature Ships With a CI-Runnable Test (tests check runtime
-    behaviour, not source text)
-  - VIII. Every Functional Requirement Has a Traceable Automated Test
-    (documentation-only exemption, CI FR-coverage check, older providers)
-
-Added principles:
-  - IX. Repository Content and Local Callers Are Untrusted
-  - X. Activation Never Blocks, and Nothing Outlives the Extension
-  - XI. Fast on Large Projects
-  - XII. Native, Accessible UX Following the VS Code UX Guidelines
-
+Modified principles: none.
+Added principles: none.
 Modified sections:
-  - Additional Constraints (*.doorstop.json and vis-network bullets moved to
-    doc/architecture.md, which already describes them)
-  - Development Workflow (spec status lifecycle, superseded FRs, README and
-    CHANGELOG in done, [manual] tasks)
-  - Governance (per-principle Constitution Check table in plan.md is a MUST)
-
-Removed sections: all prior Sync Impact Reports (kept in git history).
+  - Additional Constraints (path of the architecture document)
+Removed sections: the 2.0.0 Sync Impact Report (kept in git history).
 Deferred / TODO placeholders: none.
-
-Follow-up (non-governance): see "Known violations" at the end of each new
-principle's rationale; spec 032 plan.md still cites "the constitution's 20%
-tolerance" and should cite its own SC-001 instead.
 
 History (details in git):
 | Version | Date       | Change                                                  |
@@ -53,6 +26,7 @@ History (details in git):
 | 1.6.0   | —          | I: background validation in a separate process          |
 | 1.7.0   | 2026-10-18 | V: linting mandatory for TypeScript and Python          |
 | 2.0.0   | 2026-11-01 | Trimmed I/III/V; added IX–XII; workflow and governance  |
+| 2.0.1   | 2026-11-28 | Architecture document path: dev_input/architecture.md   |
 -->
 
 # Doorstop Requirements for VS Code Constitution
@@ -356,7 +330,7 @@ and only pays off once translations exist.
   with esbuild; the backend is Python (FastAPI + the `doorstop` package), run
   as a local server per `server/`.
 - Product design decisions (diagram file format, graph library, container
-  structure) live in `doc/architecture.md`, not in this constitution.
+  structure) live in `dev_input/architecture.md`, not in this constitution.
 
 ## Development Workflow
 
@@ -402,4 +376,4 @@ Unjustified complexity, or a deliberate deviation from a principle, MUST be
 called out explicitly in that table and in the PR/commit description rather
 than left implicit.
 
-**Version**: 2.0.0 | **Ratified**: 2026-09-09 | **Last Amended**: 2026-11-01
+**Version**: 2.0.1 | **Ratified**: 2026-09-09 | **Last Amended**: 2026-11-28

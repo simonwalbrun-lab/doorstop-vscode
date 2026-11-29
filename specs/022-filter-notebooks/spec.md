@@ -274,7 +274,8 @@ suggested.
   simple one (a single condition) and a complex one showing nested `and` /
   `or` / `not`, a method, a "has child where" condition and an `order:` column
   list. Both use only standard attributes, so they run without error in any
-  Doorstop project.
+  Doorstop project. *Superseded in part by 038 FR-021: a test report matrix
+  example cell follows the two filter examples.*
 - **FR-003**: Running a cell MUST evaluate its filter against every Doorstop
   item in the project, as reported by the Doorstop server, and nothing else.
 - **FR-004**: A cell's output MUST be a table with one row per matching item,
