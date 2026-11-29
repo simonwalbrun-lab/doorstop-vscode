@@ -11,3 +11,4 @@ server/**/*.egg-info/
 .venv/
 __pycache__/
 .claude/settings.json
+site/

@@ -130,4 +130,10 @@ export default defineConfig([
 		label: 'attachments',
 		files: 'out/test/attachments.test.js',
 	},
+	{
+		// Spec 040: issue comments with a fake sign-in (auth) and a fake fetch on a
+		// temp Doorstop folder. No workspace, no server, no network.
+		label: 'issueComments',
+		files: 'out/test/issue*.test.js',
+	},
 ]);

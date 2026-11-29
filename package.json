@@ -4,8 +4,8 @@
   "description": "VS Code integration for Doorstop requirements management system.",
   "publisher": "SimonWalbrun",
   "icon": "media/Icons-marketplace.png",
-  "version": "0.5.0",
-  "preview": true,
+  "version": "1.0.0",
+  "preview": false,
   "license": "MIT",
   "repository": {
     "type": "git",
@@ -22,7 +22,36 @@
   ],
   "main": "./dist/extension.js",
   "contributes": {
+    "languages": [
+      {
+        "id": "doorstop-matrix",
+        "aliases": [
+          "Doorstop Matrix"
+        ]
+      }
+    ],
+    "grammars": [
+      {
+        "language": "doorstop-matrix",
+        "scopeName": "source.doorstop-matrix",
+        "path": "./syntaxes/doorstop-matrix.tmLanguage.json"
+      }
+    ],
     "configuration": [
+      {
+        "title": "Test Report Matrix",
+        "properties": {
+          "doorstop.matrix.presets": {
+            "type": "object",
+            "scope": "resource",
+            "additionalProperties": {
+              "type": "object"
+            },
+            "default": {},
+            "markdownDescription": "Named matrix cell sections; a cell picks one with `preset: <name>` and its own sections replace the preset's, e.g. `{\"release\": {\"columns\": {\"tags\": \"release/*\"}, \"show\": \"result\"}}`. Set it in the Workspace tab (`.vscode/settings.json`) so the whole team shares it."
+          }
+        }
+      },
       {
         "title": "Problems",
         "properties": {
@@ -340,6 +369,52 @@
             "markdownDescription": "Signing region; a User (or Remote) setting like the endpoint. MinIO accepts the default unless it was configured with another one. Credentials are set with **Doorstop: Set Object Storage Credentials** and kept in VS Code's secret storage."
           }
         }
+      },
+      {
+        "title": "Issue Comments",
+        "properties": {
+          "doorstop.issueComments.enabled": {
+            "type": "boolean",
+            "default": true,
+            "scope": "resource",
+            "markdownDescription": "Show GitHub / GitLab issues as comment threads in item files. Off: no threads, no sign-in, no requests."
+          },
+          "doorstop.issueComments.titleTemplate": {
+            "type": "string",
+            "default": "{uid}:{summary}",
+            "scope": "resource",
+            "markdownDescription": "Issue title for an item; must contain `{uid}`, may contain `{summary}`. An issue belongs to an item when its title matches this template."
+          },
+          "doorstop.issueComments.labels": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "default": [],
+            "scope": "resource",
+            "markdownDescription": "Labels added to issues created from VS Code; you can change them for each new issue."
+          },
+          "doorstop.issueComments.state": {
+            "type": "string",
+            "enum": [
+              "open",
+              "closed",
+              "all"
+            ],
+            "default": "open",
+            "scope": "resource",
+            "markdownDescription": "Which issues are shown, by state."
+          },
+          "doorstop.issueComments.filterLabels": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "default": [],
+            "scope": "resource",
+            "markdownDescription": "Show only issues with at least one of these labels; empty shows all."
+          }
+        }
       }
     ],
     "configurationDefaults": {
@@ -385,6 +460,39 @@
       ]
     },
     "commands": [
+      {
+        "command": "doorstop.issueComments.refresh",
+        "title": "Refresh Issue Comments",
+        "category": "Doorstop"
+      },
+      {
+        "command": "doorstop.issueComments.reply",
+        "title": "Reply",
+        "category": "Doorstop"
+      },
+      {
+        "command": "doorstop.issueComments.create",
+        "title": "Create Issue",
+        "category": "Doorstop"
+      },
+      {
+        "command": "doorstop.issueComments.resend",
+        "title": "Resend",
+        "category": "Doorstop",
+        "icon": "$(sync)"
+      },
+      {
+        "command": "doorstop.issueComments.close",
+        "title": "Close Issue",
+        "category": "Doorstop",
+        "icon": "$(pass)"
+      },
+      {
+        "command": "doorstop.issueComments.openInBrowser",
+        "title": "Open in Browser",
+        "category": "Doorstop",
+        "icon": "$(link-external)"
+      },
       {
         "command": "doorstop.timing.showSummary",
         "title": "Doorstop: Show Timing Summary"
@@ -616,7 +724,8 @@
         "displayName": "Doorstop Filter Results",
         "entrypoint": "./dist/webview/filterResults/renderer.js",
         "mimeTypes": [
-          "application/vnd.doorstop.filter-results+json"
+          "application/vnd.doorstop.filter-results+json",
+          "application/vnd.doorstop.matrix+json"
         ],
         "requiresMessaging": "always"
       }
@@ -639,6 +748,35 @@
       }
     ],
     "menus": {
+      "comments/commentThread/context": [
+        {
+          "command": "doorstop.issueComments.create",
+          "when": "commentController == doorstop-issues && commentThreadIsEmpty"
+        },
+        {
+          "command": "doorstop.issueComments.reply",
+          "when": "commentController == doorstop-issues && !commentThreadIsEmpty"
+        }
+      ],
+      "comments/comment/title": [
+        {
+          "command": "doorstop.issueComments.resend",
+          "group": "inline",
+          "when": "commentController == doorstop-issues && comment == draft"
+        }
+      ],
+      "comments/commentThread/title": [
+        {
+          "command": "doorstop.issueComments.close",
+          "group": "inline",
+          "when": "commentController == doorstop-issues && commentThread == issue.open"
+        },
+        {
+          "command": "doorstop.issueComments.openInBrowser",
+          "group": "inline",
+          "when": "commentController == doorstop-issues && commentThread =~ /^issue\\./"
+        }
+      ],
       "view/title": [
         {
           "command": "doorstop.refresh",
@@ -759,6 +897,30 @@
         }
       ],
       "commandPalette": [
+        {
+          "command": "doorstop.issueComments.refresh",
+          "when": "config.doorstop.issueComments.enabled"
+        },
+        {
+          "command": "doorstop.issueComments.reply",
+          "when": "false"
+        },
+        {
+          "command": "doorstop.issueComments.create",
+          "when": "false"
+        },
+        {
+          "command": "doorstop.issueComments.resend",
+          "when": "false"
+        },
+        {
+          "command": "doorstop.issueComments.close",
+          "when": "false"
+        },
+        {
+          "command": "doorstop.issueComments.openInBrowser",
+          "when": "false"
+        },
         {
           "command": "doorstop.problemReporting.toOnDemand",
           "when": "false"

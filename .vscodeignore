@@ -5,6 +5,7 @@ node_modules/**
 src/**
 server/**
 doc/**
+dev_input/**
 .venv/**
 testdata/**
 .gitignore
@@ -24,6 +25,9 @@ esbuild.js
 specs/**
 .gitmodules
 .vscodeignore
+.readthedocs.yaml
+mkdocs.yml
+site/**
 setup-helper.md
 findings.md
 package-lock.json
@@ -35,6 +39,3 @@ media/pdf-export/node_modules/**
 
 # build leftovers
 dist/deprecated_server/**
-
-# README images are served from the GitHub repository, not from the package
-media/promotion/**

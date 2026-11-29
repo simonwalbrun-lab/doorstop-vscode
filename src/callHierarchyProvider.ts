@@ -13,11 +13,11 @@ import { registerCommand } from './timing';
  * (downstream, its children). Both directions come from the shared
  * `DoorstopIndex`, never from re-parsing files.
  */
-
+ 
 interface CallHierarchyProviderOptions {
   server: DoorstopServer;
   /** Overridable so tests can observe the unavailable report without a live UI. */
-  reportUnavailable?: (message: string) => void;
+   reportUnavailable?: (message: string) => void;
 }
 
 /** One row of the hierarchy. `uid` lets the expand calls look the item up without parsing `name`. */

@@ -1,7 +1,7 @@
 /*
  * A4 — a Doorstop HTML publish template for PDF export
  *
- * Same template as "Fresh" (doc/fresh-template) — identical HTML/CSS, just
+ * Same template as "Fresh" (removed; see git commit fdece08, doc/fresh-template) — identical HTML/CSS, just
  * renamed to travel with its own export-pdf.mjs. The running header/footer
  * (page numbers, revision) are NOT part of this stylesheet: real per-page
  * running headers/footers aren't supported by CSS in mainstream browsers, so

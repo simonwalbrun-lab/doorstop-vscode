@@ -22,6 +22,7 @@ import { registerFilterNotebook } from './filterNotebook';
 import { registerHeaderFolding } from './headerFolding';
 import { registerServerStartup } from './serverStartup';
 import { registerTaskToggle } from './taskToggle';
+import { registerIssueComments } from './issueComments';
 
 export async function activate(context: vscode.ExtensionContext) {
   initTiming(context);
@@ -70,6 +71,8 @@ export async function activate(context: vscode.ExtensionContext) {
   context.subscriptions.push(watchProblemReportingMode(() => problemsProvider));
   registerHeaderFolding(context);
   registerTaskToggle(context);
+  // Spec 040: synchronous; sign-in and requests start on the first item file, never here.
+  registerIssueComments(context);
   // Filter notebooks (spec 022). Registered even without a server: a run then
   // reports "server not available" in the cell instead of the notebook failing to open.
   // A batch edit (spec 036) refreshes like the other mutations once onChanged exists below.

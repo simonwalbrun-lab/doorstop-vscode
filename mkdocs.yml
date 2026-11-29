@@ -1,0 +1,44 @@
+site_name: Doorstop for VS Code
+repo_url: https://github.com/simonwalbrun-lab/doorstop-vscode
+edit_uri: edit/develop/doc/
+docs_dir: doc
+theme: readthedocs
+
+nav:
+  - Home: index.md
+  - Getting Started:
+      - Installation: getting-started/installation.md
+      - Quickstart: getting-started/quickstart.md
+  - Features:
+      - Explorer: features/explorer.md
+      - Document View: features/document-view.md
+      - Canvas: features/canvas.md
+      - Editor: features/editor.md
+      - Validation: features/validation.md
+      - Filters and Batch Edit: features/filters.md
+      - Test Report Matrix: features/test-report-matrix.md
+      - Test Results and Attachments: features/attachments.md
+      - Issue Comments: features/issue-comments.md
+      - Publishing: features/publishing.md
+  - Reference:
+      - Settings: reference/settings.md
+  - About:
+      - Release Notes: about/changelog.md
+      - License: about/license.md
+
+# PDF export templates and tooling live under doc/ but are not pages.
+exclude_docs: |
+  a4-template/
+  pdf_template/
+  requirements.txt
+
+markdown_extensions:
+  - toc:
+      permalink: true
+      # GitHub-style anchors, so the same links work on GitHub and on Read the Docs
+      slugify: !!python/object/apply:pymdownx.slugs.slugify
+        kwds:
+          case: lower
+  # about/ pages pull in CHANGELOG.md and LICENSE.md from the repo root (no symlinks, Windows-safe)
+  - pymdownx.snippets:
+      check_paths: true

@@ -2,60 +2,74 @@
 
 All notable changes to this project will be documented in this file.
 
-## [Unreleased]
+## [1.0.0] - 2026-11-29
+
+### Added
+
+- Test report matrix: test results across tags and commits
+- Filters: `uid in [...]` matches a list of UIDs
+- Batch edit: `reset` restores the document's attribute defaults
+- Documentation on [Read the Docs](https://doorstop-vscode.readthedocs.io/), one page per feature
+- Comments on items through GitHub / GitLab issues
+
+### Changed
+
+- First stable release, no longer marked as Preview
+- **Breaking:** requires `doorstop-vscode-server` 0.5.0 or newer
+- Upgrade with `pip install --upgrade doorstop-vscode-server`, then restart
 
 ## [0.5.0] - 2026-11-04
 
 ### Added
 
-- Autocomplete in filter notebook cells: keys, attribute names, operators and methods, document prefixes, UIDs and the values custom attributes already have
-- Batch edit from filter notebooks: an `edit:` section sets, adds or removes fields, adds or removes list entries, or generates linked child items for the ticked result rows (*Apply to selected*)
-- Quick entry of header field values: value lists, the current date and time and values used in other items as suggestions in item files and document views; filter notebooks offer only listed values where a batch edit writes (settings `doorstop.quickEntry.valueLists`, `.dateTimeFields`, `.suggestUsedValues`)
-- Test reports: tick task-list checkboxes in item text with one click
-- Paste or Shift+drop files and screenshots into item text; they are stored in the document's `assets` folder and linked
-- Optional upload of large attachments to MinIO / S3-compatible storage (settings `doorstop.attachments.*`, command *Doorstop: Set Object Storage Credentials*)
+- Autocomplete in filter notebook cells
+- Batch edit from filter notebooks (`edit:` section)
+- Quick entry of header field values (`doorstop.quickEntry.*`)
+- Test reports: tick task-list checkboxes with one click
+- Paste or Shift+drop files and screenshots into item text
+- Optional upload of large attachments to MinIO / S3 storage
 
 ### Changed
 
 - Requires VS Code 1.97 or newer
-- **Breaking:** requires `doorstop-vscode-server` 0.4.0 or newer. Run `pip install --upgrade doorstop-vscode-server` in the active Python environment, then *Doorstop: Restart Extension*
-- **Breaking:** `doorstop.attachments.objectStorage.endpoint` and `.region` are User (machine) settings; values in workspace or folder settings are ignored, so move them to User settings. A repository can no longer send uploads, signed with your credentials, to a server it chooses
-- Each VS Code window starts its own server on a free port, and the server exits with its window
-- The diagram canvas ships its vis-network library and works offline; nothing is loaded from unpkg.com
-- Links in hovers can only open files; other command links in item content do nothing
-- The server rejects requests with a foreign `Host` header
+- **Breaking:** requires `doorstop-vscode-server` 0.4.0 or newer
+- **Breaking:** object storage `endpoint` and `region` are User-only settings
+- Each VS Code window runs its own server
+- Canvas works offline; vis-network is bundled
+- Links in hovers can only open files
+- Server rejects requests with a foreign `Host` header
 
 ### Fixed
 
-- The tree view reloads after a file is saved in the editor; expanded documents stay open
-- Commands and views are available while the server starts or the install prompt is open
-- No "fetch failed" message while the server is still starting
-- The problems check waits for the tree to load, so the two no longer slow each other down at startup
-- New items typed in a row in a document view are created in the typed order
-- *Add to Diagram* uses the active diagram when several are open
+- Tree view reloads after save; expanded documents stay open
+- Commands and views available while the server starts
+- No "fetch failed" message while the server starts
+- Problems check waits for the tree, faster startup
+- Document view creates new items in typed order
+- *Add to Diagram* uses the active diagram
 - Diagram messages are in English
 - Dropping a path containing `%` onto a diagram works
-- The server's change checks skip `node_modules` and `__pycache__`
+- Server change checks skip `node_modules` and `__pycache__`
 
 ## [0.4.0] - 2026-10-18
 
 ### Removed
 
-- Traceability cross-link injection into Doorstop's publisher: setting `doorstop.publish.traceability`, request field `traceability` and the `python -m doorstop_server.publish` CI command. Publishing equals `doorstop publish`; links that skip a document level are not added to the matrix or child links. `doorstop.publish.noChildLinks` stays.
+- Traceability cross-link injection; publishing equals `doorstop publish`
 
 ### Added
 
-- Fold the YAML header of Markdown items, optionally folded on open (button in the Doorstop tree view title bar, setting `doorstop.foldYamlHeaderOnOpen`)
+- Fold the YAML header of Markdown items, optionally on open
 - Disable/enable documents from the tree view via `.doorstop.skip`
-- Problem checks run in a separate background process; the editor and server stay responsive on large trees
-- Setting `doorstop.problemReporting` (Automatic / On demand / Off) with a tree view button
+- Problem checks run in a background process
+- Setting `doorstop.problemReporting`: Automatic / On demand / Off
 - The server reloads only changed documents
-- Faster server on large trees: libyaml, cached tree answers, cheaper change checks, much faster publish
-- Problem type "linked to inactive item" (`doorstop.problems`), reported by newer Doorstop versions
+- Faster server on large trees and much faster publish
+- Problem type "linked to inactive item"
 
 ### Fixed
 
-- Published child links also list links written in another case or zero padding (`req-1` for `REQ-001`)
+- Child links match other case or zero padding (`req-1`)
 
 ### Removed
 
