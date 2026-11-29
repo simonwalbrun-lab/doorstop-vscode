@@ -1,6 +1,6 @@
 site_name: Doorstop for VS Code
 repo_url: https://github.com/simonwalbrun-lab/doorstop-vscode
-edit_uri: edit/main/doc/
+edit_uri: edit/develop/doc/
 docs_dir: doc
 theme: readthedocs
 
