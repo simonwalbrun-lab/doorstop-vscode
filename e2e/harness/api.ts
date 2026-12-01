@@ -211,9 +211,12 @@ const treeLocator = (window: Page) => window.getByRole('tree', { name: 'Explorer
 // VS Code keeps hidden menus (e.g. chat's) in the DOM too: only the visible one counts.
 const menuLocator = (window: Page) => window.getByRole('menu').filter({ visible: true });
 const hoverLocator = (window: Page) => window.locator('.monaco-hover:not(.hidden) .monaco-hover-content');
-// Case-insensitive: command titles change case between VS Code versions ("for" / "For").
+// The whole label, not a prefix ("Execute Cell" must not pick "Execute Cell and Below"): after it only
+// the end, a ", description" or a keybinding may follow. Case-insensitive: command titles change case
+// between VS Code versions ("for" / "For").
+export const labelPattern = (label: string) => new RegExp(`^${escapeRegExp(label)}(?=$|,|Ctrl|Shift|Alt|Cmd|F\\d)`, 'i');
 const quickInputRow = (window: Page, label: string) =>
-  window.locator('.quick-input-widget').getByRole('option', { name: new RegExp(`^${escapeRegExp(label)}`, 'i') });
+  window.locator('.quick-input-widget').getByRole('option', { name: labelPattern(label) });
 /**
  * The cell list is virtualized (off-screen cells are not in the DOM), so cells are reached by keyboard
  * in command mode: first cell, then ArrowDown `cell` times. Clicking into the list is avoided: its
@@ -237,9 +240,13 @@ async function focusNotebookCell(window: Page, cell: number): Promise<void> {
 
 /** The webview of the editor tab with this title: activate the tab, then enter its two iframes. */
 async function webviewFrame(window: Page, title: string): Promise<FrameLocator> {
-  // Webview iframes live outside the editor DOM and only the active one is visible, so activate the
-  // tab first (harmless when it is active). Notebook output webviews are excluded.
-  await (await visible(window.locator('.part.editor .tabs-container').getByRole('tab', { name: new RegExp(`^${escapeRegExp(title)}`) }), `editor tab "${title}"`)).click();
+  // Webview iframes live outside the editor DOM and only the active one is visible, so an inactive tab
+  // is activated first. An active one is not clicked: the click would move focus, and an observation
+  // must not change what later keys reach. Notebook output webviews are excluded.
+  const tab = await visible(window.locator('.part.editor .tabs-container').getByRole('tab', { name: new RegExp(`^${escapeRegExp(title)}`) }), `editor tab "${title}"`);
+  if ((await tab.getAttribute('aria-selected')) !== 'true') {
+    await tab.click();
+  }
   return window
     .locator('xpath=//iframe[contains(@class,"webview") and contains(@class,"ready") and not(ancestor::*[contains(@class,"notebook-editor")])]')
     .filter({ visible: true })
@@ -385,7 +392,8 @@ async function openFile(run: Run, relative: string): Promise<void> {
   // An absolute path opens without waiting for Quick Open's file search index.
   await fillQuickInput(window, path.join(run.workspace, relative)).catch(() => { throw targetNotFound('Quick Open'); });
   const name = path.basename(relative);
-  await visible(window.locator('.quick-input-widget').getByRole('option', { name: new RegExp(`^${escapeRegExp(name)}`) }), `file ${relative}`);
+  // File rows read "<name> <folder>, file results": unlike command labels, a space may follow the name.
+  await visible(window.locator('.quick-input-widget').getByRole('option', { name: new RegExp(`^${escapeRegExp(name)}(?=$|[\\s,])`) }), `file ${relative}`);
   await window.keyboard.press('Enter');
   await visible(window.locator('.part.editor .tab.active').filter({ hasText: name }), `editor tab ${name}`);
 }

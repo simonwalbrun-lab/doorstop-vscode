@@ -1,5 +1,16 @@
-import { perform } from '../harness/api.ts';
-import { expectObservation, test } from '../harness/fixture.ts';
+import { labelPattern, perform } from '../harness/api.ts';
+import { expect, expectObservation, test } from '../harness/fixture.ts';
+
+// Spec 041 FR-004: palette and quick pick entries are matched by their whole label, never a prefix.
+test('a label matches its own entry, with description or keybinding, but not a longer one', () => {
+  const p = labelPattern('Notebook: Execute Cell');
+  expect(p.test('Notebook: Execute Cell')).toBe(true);
+  expect(p.test('Notebook: Execute CellCtrl+Alt+Enter')).toBe(true);
+  expect(p.test('notebook: execute cell')).toBe(true); // case differs between VS Code versions
+  expect(p.test('Notebook: Execute Cell and Below')).toBe(false);
+  expect(labelPattern('REQ').test('REQ, <workspace>/.doorstop.yml')).toBe(true);
+  expect(labelPattern('REQ').test('REQX, <workspace>/x/.doorstop.yml')).toBe(false);
+});
 
 // Spec 041 FR-004, FR-005, FR-008
 test('a command with a quick pick opens the picked document; Escape closes a quick pick', async ({ run }) => {
