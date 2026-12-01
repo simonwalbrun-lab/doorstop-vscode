@@ -137,22 +137,22 @@ Each test below gets its trace comment and uses the `run` fixture and `expectObs
 
 ### Tests for User Story 3 (write first)
 
-- [ ] T026 [P] [US3] `e2e/tests/script.spec.ts` (no VS Code). It has four tests:
+- [X] T026 [P] [US3] `e2e/tests/script.spec.ts` (no VS Code). It has four tests:
   - `// Spec 041 FR-011`: parse → write → parse round-trips a script with multi-line `|` values.
   - `// Spec 041 FR-013`: a missing `check` reads as `false`.
   - `// Spec 041 FR-014`: `compare` returns the first differing `check: true` observation (step, ref, recorded, actual) and ignores `check: false` differences.
   - `// Spec 041 FR-011`: an invalid script (`version: 2`, a bad fixture name, an unknown action kind, a bad ref like `s0.o1`) is rejected with `<file>:<line>: <message>`.
-- [ ] T027 [P] [US3] `e2e/tests/replay.spec.ts`. Copy `e2e/recorded/add-item.yaml` (T031) to temp variants and replay each. There are five tests:
+- [X] T027 [P] [US3] `e2e/tests/replay.spec.ts`. Copy `e2e/recorded/add-item.yaml` (T031) to temp variants and replay each. There are five tests:
   - `// Spec 041 FR-012`: the unchanged script passes.
   - `// Spec 041 FR-014`: a changed `check: true` value fails, and the message names `step <n>`, the recorded value and the actual value.
   - `// Spec 041 FR-014`: a changed `check: false` value passes.
   - `// Spec 041 FR-014`: an action whose target is renamed fails with `target not found`.
   - `// Spec 041 FR-014`: a step recorded with `error:` whose action now succeeds fails.
-- [ ] T028 [P] [US3] `e2e/tests/recorded.spec.ts`. `// Spec 041 FR-015`: glob `e2e/recorded/*.yaml`, or `process.env.E2E_SCRIPTS` when it is set. Generate one `test(<file name>)` per file that calls `replay`. Validation errors fail that file's test only.
+- [X] T028 [P] [US3] `e2e/tests/recorded.spec.ts`. `// Spec 041 FR-015`: glob `e2e/recorded/*.yaml`, or `process.env.E2E_SCRIPTS` when it is set. Generate one `test(<file name>)` per file that calls `replay`. Validation errors fail that file's test only.
 
 ### Implementation for User Story 3
 
-- [ ] T029 [US3] Implement `e2e/harness/script.ts`: the `StepScript` / `Step` / `Observation` / `Finding` types from [data-model.md](data-model.md), plus `readScript(file)` and `writeScript(file, script)` with the `yaml` package. The rules from [contracts/step-script.md](contracts/step-script.md):
+- [X] T029 [US3] Implement `e2e/harness/script.ts`: the `StepScript` / `Step` / `Observation` / `Finding` types from [data-model.md](data-model.md), plus `readScript(file)` and `writeScript(file, script)` with the `yaml` package. The rules from [contracts/step-script.md](contracts/step-script.md):
   - "`version` must be `1`";
   - "`fixture` must match `^[a-z0-9-]+$` and exist under `testdata/`";
   - "`action` must be a valid action";
@@ -161,7 +161,7 @@ Each test below gets its trace comment and uses the `run` fixture and `expectObs
   - errors are reported as `<file>:<line>: <message>` from the parser's position;
   - multi-line values are written as `|` block scalars with `\n`;
   - `writeScript` writes to a temp file and renames it.
-- [ ] T030 [US3] Implement `replay(file, testInfo)` and `compare(...)` in `e2e/harness/script.ts`, following the five replay steps in contracts/step-script.md:
+- [X] T030 [US3] Implement `replay(file, testInfo)` and `compare(...)` in `e2e/harness/script.ts`, following the five replay steps in contracts/step-script.md:
   - validate before launching;
   - launch `fixture`;
   - perform each action, applying the `error` rules both ways;
@@ -169,7 +169,7 @@ Each test below gets its trace comment and uses the `run` fixture and `expectObs
   - on the first difference, throw with the recorded/actual diff.
 
   Always attach the actual script via `testInfo.attach('actual.yaml', …)`.
-- [ ] T031 [US3] Write `e2e/recorded/add-item.yaml` by hand, using the T012 flow (fixture `regression`). It needs two kinds of observation:
+- [X] T031 [US3] Write `e2e/recorded/add-item.yaml` by hand, using the T012 flow (fixture `regression`). It needs two kinds of observation:
   - `check: true` on `tree` and on `file REQ-011.yml`;
   - one `check: false` `notifications` observation.
 
@@ -187,28 +187,28 @@ Each test below gets its trace comment and uses the `run` fixture and `expectObs
 
 ### Tests for User Story 2 (write first)
 
-- [ ] T032 [P] [US2] `e2e/tests/restrictions.spec.ts`. `// Spec 041 FR-009`: `perform` rejects each of the following with `not allowed: …` and opens nothing:
+- [X] T032 [P] [US2] `e2e/tests/restrictions.spec.ts`. `// Spec 041 FR-009`: `perform` rejects each of the following with `not allowed: …` and opens nothing:
   - `command.run` `workbench.action.terminal.new`;
   - `key.press` `Control+Backquote`;
   - `editor.open` `../../package.json`;
   - an absolute path.
 
   `observe` `file` `../../package.json` is rejected the same way.
-- [ ] T033 [P] [US2] `e2e/tests/mcp.spec.ts`. Spawn `node e2e/mcp/server.ts --fixture regression --goal "test"` and talk newline-delimited JSON-RPC over stdio. The tests:
+- [X] T033 [P] [US2] `e2e/tests/mcp.spec.ts`. Spawn `node e2e/mcp/server.ts --fixture regression --goal "test"` and talk newline-delimited JSON-RPC over stdio. The tests:
   - `// Spec 041 FR-009`: after `initialize`, `tools/list` returns exactly `act`, `observe` and `report_finding`, and an unknown method returns error `-32601`.
   - `// Spec 041 FR-011, FR-013`: run `act` (the add-item context menu), `observe` `tree` (→ `s1.o1`) and `observe` `file` (→ `s1.o2`). The script file named on stderr has one step with two `check: false` observations.
   - `// Spec 041 FR-010, FR-013`: `report_finding` with `checks: ["s1.o1"]` sets `check: true` on `s1.o1` only, and `findings[0]` has the description and the checks. An unknown ref returns `isError: true` and records nothing.
-  - `// Spec 041 FR-011, FR-012`: kill the process mid-run. The script is still valid YAML (`readScript`) and passes `replay`.
+  - `// Spec 041 FR-011, FR-012`: read the script while the server still runs (it is rewritten atomically after every call, so a stopped run leaves a valid script); after the run it passes `replay`. A hard kill is not used: on Windows it would orphan VS Code and the Python server.
 
 ### Implementation for User Story 2
 
-- [ ] T034 [US2] Add the restrictions to `e2e/harness/api.ts` (research R5):
+- [X] T034 [US2] Add the restrictions to `e2e/harness/api.ts` (research R5):
   - `command.run` only for IDs in `run.commands`;
   - `key.press` only for `Enter`, `Escape`, `Tab`, `ArrowUp`, `ArrowDown`, `ArrowLeft` and `ArrowRight`;
   - `editor.open` and `file` paths must be relative and stay inside `run.dir/workspace` after `path.resolve` and `fs.realpath`.
 
   Otherwise throw `not allowed: <reason>` before touching the UI.
-- [ ] T035 [US2] Implement the stdio JSON-RPC part of `e2e/mcp/server.ts` (Node 24 type stripping, no SDK), following [contracts/mcp-tools.md](contracts/mcp-tools.md):
+- [X] T035 [US2] Implement the stdio JSON-RPC part of `e2e/mcp/server.ts` (Node 24 type stripping, no SDK), following [contracts/mcp-tools.md](contracts/mcp-tools.md):
   - parse `--fixture` (required) and `--goal`;
   - read stdin line by line;
   - handle `initialize` (echo the client's `protocolVersion`, `capabilities: { tools: {} }`, `serverInfo`) and `notifications/initialized` (no reply);
@@ -216,7 +216,7 @@ Each test below gets its trace comment and uses the `run` fixture and `expectObs
   - `tools/call` dispatches;
   - every other request gets error `-32601`;
   - logs go to stderr only.
-- [ ] T036 [US2] Implement the recorder in `e2e/mcp/server.ts`, following contracts/mcp-tools.md:
+- [X] T036 [US2] Implement the recorder in `e2e/mcp/server.ts`, following contracts/mcp-tools.md:
   - **Script file and launch**: at start, print `e2e/runs/<yyyyMMdd-HHmmss>-<fixture>.yaml` to stderr. Launch on the first `tools/call`.
   - **`act`**: appends a step with the action and, when the action failed, its `error`. Returns `{ step, ok, error? }`.
   - **`observe`**: adds the observation to the current step (step 0 before the first act) with `check: false`. Returns `{ ref, value }`.

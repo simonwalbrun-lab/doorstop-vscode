@@ -110,7 +110,7 @@ export function normalize(run: Pick<Run, 'workspace'>, text: string): string {
     .replace(pattern, (_match, rest: string) => '<workspace>' + rest.replace(/\\\\|\\/g, '/'));
 }
 
-function fixturePath(fixture: string): string {
+export function fixturePath(fixture: string): string {
   if (!/^[a-z0-9-]+$/.test(fixture)) {
     throw new Error(`fixture name "${fixture}" must match ^[a-z0-9-]+$`);
   }

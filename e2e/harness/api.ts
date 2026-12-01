@@ -33,6 +33,75 @@ export type Observation =
   | { area: 'webview'; title: string }
   | { area: 'file'; path: string };
 
+// The shape of every action and observation, for input from YAML files and from an agent.
+type Field = 'string' | 'number' | 'string[]' | 'string?' | 'number?';
+const actionFields: { [K in Action['kind']]: Record<string, Field> } = {
+  'tree.expand': { path: 'string[]' },
+  'tree.select': { path: 'string[]' },
+  'tree.contextMenu': { path: 'string[]', entry: 'string?' },
+  'menu.pick': { entry: 'string' },
+  'command.run': { id: 'string' },
+  'quickpick.pick': { label: 'string' },
+  'input.type': { text: 'string' },
+  'dialog.pick': { button: 'string' },
+  'key.press': { key: 'string' },
+  'editor.open': { path: 'string' },
+  'editor.type': { text: 'string', line: 'number?', column: 'number?' },
+  'editor.save': {},
+  'codelens.click': { title: 'string', line: 'number?' },
+  'hover.open': { line: 'number', column: 'number' },
+  'webview.click': { title: 'string', role: 'string', name: 'string' },
+  'webview.type': { title: 'string', role: 'string', name: 'string', text: 'string' },
+  'notebook.editCell': { cell: 'number', text: 'string' },
+  'notebook.runCell': { cell: 'number' },
+};
+const observationFields: { [K in Observation['area']]: Record<string, Field> } = {
+  tree: {}, editor: {}, codelens: {}, hover: {}, notifications: {}, quickInput: {}, menu: {}, notebookOutput: {},
+  webview: { title: 'string' },
+  file: { path: 'string' },
+};
+
+/** "tree.expand(path: string[])" etc., from the same tables the validation uses (for the MCP tools). */
+export const signatures = (table: 'actions' | 'observations'): string[] =>
+  Object.entries(table === 'actions' ? actionFields : observationFields)
+    .map(([name, fields]) => `${name}(${Object.entries(fields).map(([f, t]) => `${f}${t.endsWith('?') ? '?' : ''}: ${t.replace('?', '')}`).join(', ')})`);
+
+/** Checks the shape of an action (not what it may do: that is perform's job). Throws a readable message. */
+export function validateAction(value: unknown): Action {
+  return validate(value, 'kind', actionFields, []) as Action;
+}
+
+/** Checks the shape of an observation; `extra` names keys allowed besides it (a step script's check, value). */
+export function validateObservation(value: unknown, extra: string[] = []): Observation {
+  return validate(value, 'area', observationFields, extra) as Observation;
+}
+
+function validate(value: unknown, key: string, table: Record<string, Record<string, Field>>, extra: string[]): unknown {
+  if (typeof value !== 'object' || value === null || Array.isArray(value)) {
+    throw new Error(`expected an object with "${key}"`);
+  }
+  const object = value as Record<string, unknown>;
+  const fields = table[String(object[key])];
+  if (!fields) {
+    throw new Error(`unknown ${key} "${String(object[key])}"`);
+  }
+  for (const name of Object.keys(object)) {
+    if (name !== key && !(name in fields) && !extra.includes(name)) {
+      throw new Error(`${object[key] as string}: unknown field "${name}"`);
+    }
+  }
+  for (const [name, type] of Object.entries(fields)) {
+    const field = object[name];
+    const ok = type.endsWith('?') && field === undefined
+      || (type.startsWith('string[]') ? Array.isArray(field) && field.every(f => typeof f === 'string')
+        : typeof field === type.replace('?', ''));
+    if (!ok) {
+      throw new Error(`${object[key] as string}: "${name}" must be ${type.replace('?', ' (optional)')}`);
+    }
+  }
+  return value;
+}
+
 /** An action or observation that failed; `message` is what a step script records as `error`. */
 export class StepError extends Error {}
 export const notAllowed = (reason: string) => new StepError(`not allowed: ${reason}`);
@@ -64,7 +133,7 @@ export async function perform(run: Run, action: Action): Promise<void> {
       case 'command.run': {
         const label = run.commands.get(action.id);
         if (label === undefined) {
-          throw targetNotFound(`command ${action.id}`);
+          throw notAllowed(`${action.id} is not a command of this extension`);
         }
         await runPaletteCommand(window, label);
         return;
@@ -80,10 +149,13 @@ export async function perform(run: Run, action: Action): Promise<void> {
         await (await visible(window.locator('.monaco-dialog-box').getByRole('button', { name: action.button, exact: true }), `dialog button "${action.button}"`)).click();
         return;
       case 'key.press':
+        if (!allowedKeys.has(action.key)) {
+          throw notAllowed(`key ${action.key} (only ${[...allowedKeys].join(', ')})`);
+        }
         await window.keyboard.press(action.key);
         return;
       case 'editor.open':
-        await openFile(run, action.path);
+        await openFile(run, insideWorkspace(run, action.path), action.path);
         return;
       case 'editor.type':
         if (action.line !== undefined) {
@@ -163,6 +235,20 @@ export async function observe(run: Run, observation: Observation): Promise<strin
   });
 }
 
+/**
+ * Re-observes until `matches` holds or `timeouts.settle` passes, like Playwright's own assertions: an
+ * effect can start after an area looked settled (e.g. a ~1 s server round trip). Returns the last value.
+ */
+export async function observeUntil(run: Run, observation: Observation, matches: (value: string) => boolean): Promise<string> {
+  const deadline = Date.now() + timeouts.settle;
+  let value = await observe(run, observation);
+  while (!matches(value) && Date.now() < deadline) {
+    await run.window.waitForTimeout(timeouts.settlePoll);
+    value = await observe(run, observation);
+  }
+  return value;
+}
+
 async function read(run: Run, observation: Observation): Promise<string> {
   const { window } = run;
   switch (observation.area) {
@@ -189,8 +275,28 @@ async function read(run: Run, observation: Observation): Promise<string> {
   }
 }
 
+// FR-009: what makes "the same actions and no others" hold. Free keys or commands would reach the
+// integrated terminal (a shell); free paths would read any file on the machine (research R5).
+const allowedKeys = new Set<string>(['Enter', 'Escape', 'Tab', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight']);
+
+/** The absolute path of `relative` inside the run's workspace copy, also after following links. */
+function insideWorkspace(run: Run, relative: string): string {
+  if (path.isAbsolute(relative) || /^[a-zA-Z]:/.test(relative)) {
+    throw notAllowed(`"${relative}" is not a path relative to the workspace`);
+  }
+  const full = path.resolve(run.workspace, relative);
+  const inside = (p: string) => {
+    const rel = path.relative(run.workspace, p);
+    return rel === '' || (!rel.startsWith('..') && !path.isAbsolute(rel));
+  };
+  if (!inside(full) || (fs.existsSync(full) && !inside(fs.realpathSync.native(full)))) {
+    throw notAllowed(`"${relative}" is outside the workspace`);
+  }
+  return full;
+}
+
 function readWorkspacePath(run: Run, relative: string): string {
-  const file = path.join(run.workspace, relative);
+  const file = insideWorkspace(run, relative);
   if (!fs.existsSync(file)) {
     return '<missing>';
   }
@@ -231,11 +337,22 @@ async function focusNotebookCell(window: Page, cell: number): Promise<void> {
   await window.locator('.notebookOverlay :focus').first().waitFor({ timeout: timeouts.target })
     .catch(() => { throw targetNotFound('focus in the notebook'); });
   await window.keyboard.press('Escape'); // command mode
-  await window.keyboard.press('ControlOrMeta+Home');
-  for (let i = 0; i < cell; i++) {
-    await window.keyboard.press('ArrowDown');
+  // The notebook can still move its own focus right after it got it, swallowing a key. So every move
+  // is confirmed in the status bar, and a key that did not land is pressed again (a move that landed
+  // late shows as the wrong cell below, not silently).
+  const press = async (key: string, expected: number) => {
+    for (let attempt = 0; attempt < 3; attempt++) {
+      await window.keyboard.press(key);
+      if (await cellStatus(String(expected)).waitFor({ timeout: 2_000 }).then(() => true, () => false)) {
+        return;
+      }
+    }
+    throw targetNotFound(`notebook cell ${cell} (stuck before cell ${expected - 1})`);
+  };
+  await press('ControlOrMeta+Home', 1);
+  for (let i = 1; i <= cell; i++) {
+    await press('ArrowDown', i + 1);
   }
-  await cellStatus(String(cell + 1)).waitFor({ timeout: timeouts.target }).catch(() => { throw targetNotFound(`notebook cell ${cell}`); });
 }
 
 /** The webview of the editor tab with this title: activate the tab, then enter its two iframes. */
@@ -386,11 +503,11 @@ async function runPaletteCommand(window: Page, label: string): Promise<void> {
   await (await visible(quickInputRow(window, label), `command "${label}"`)).click();
 }
 
-async function openFile(run: Run, relative: string): Promise<void> {
+async function openFile(run: Run, full: string, relative: string): Promise<void> {
   const { window } = run;
   await window.keyboard.press('ControlOrMeta+P');
   // An absolute path opens without waiting for Quick Open's file search index.
-  await fillQuickInput(window, path.join(run.workspace, relative)).catch(() => { throw targetNotFound('Quick Open'); });
+  await fillQuickInput(window, full).catch(() => { throw targetNotFound('Quick Open'); });
   const name = path.basename(relative);
   // File rows read "<name> <folder>, file results": unlike command labels, a space may follow the name.
   await visible(window.locator('.quick-input-widget').getByRole('option', { name: new RegExp(`^${escapeRegExp(name)}(?=$|[\\s,])`) }), `file ${relative}`);

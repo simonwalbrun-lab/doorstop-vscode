@@ -1,0 +1,51 @@
+version: 1
+fixture: regression
+steps:
+  - action: { kind: tree.expand, path: [ workspace ] }
+    observations:
+      - area: tree
+        check: true
+        value: |-
+          workspace <workspace>/.doorstop.yml [expanded]
+            The system shall provide a baseline capability with no upstream or REQ-001
+          ARCH <workspace>/children/ARCH/.doorstop.yml
+          EMPTY <workspace>/children/EMPTY/.doorstop.yml
+          MD <workspace>/children/MD/.doorstop.yml
+  - action: { kind: tree.contextMenu, path: [ workspace ], entry: "Doorstop: Add Item" }
+    observations:
+      - area: file
+        path: REQ-011.yml
+        check: true
+        value: |
+          active: true
+          derived: false
+          header: ''
+          level: '1.10'
+          links: []
+          normative: true
+          ref: ''
+          reviewed: null
+          text: ''
+      - area: notifications
+        check: false
+        value: ""
+  - action: { kind: tree.expand, path: [ workspace, REQ-001 ] }
+    observations:
+      - area: tree
+        check: true
+        value: |-
+          workspace <workspace>/.doorstop.yml [expanded]
+            The system shall provide a baseline capability with no upstream or REQ-001 [expanded]
+              The system shall have minimal text. REQ-002
+              The system shall have long, multi-paragraph text so hover previews and REQ-003
+              Heading Display Coverage REQ-004
+              The system shall remain pending review, to exercise the unreviewed state. REQ-005
+              The system shall already be reviewed, to exercise the reviewed state. REQ-006
+              The system shall have a suspect link to REQ-001, to exercise suspect-link handling. REQ-007
+              The system shall have a cleared, reviewed link to REQ-001, to exercise the cleared-suspect state. REQ-008
+              The system shall have a dangling link to REQ-999, which does not exist, to exercise broken-reference handling. REQ-009
+              The system shall have two suspect links, to REQ-001 and REQ-002, so that REQ-010
+              Unnamed requirement REQ-011 [selected]
+          ARCH <workspace>/children/ARCH/.doorstop.yml
+          EMPTY <workspace>/children/EMPTY/.doorstop.yml
+          MD <workspace>/children/MD/.doorstop.yml

@@ -49,7 +49,7 @@ fails with an error message (`target not found: …`, `not allowed: …`,
 
 | Field | Meaning |
 |---|---|
-| `action` | The action performed |
+| `action` | The action performed; absent for observations made before the first action |
 | `error` | Present when the action failed during recording; always compared on replay |
 | `observations` | Observations read after the action, in order |
 

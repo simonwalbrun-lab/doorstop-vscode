@@ -47,12 +47,18 @@ SC-002 (no flakes): `npm run test:e2e -- recorded --repeat-each=20` must pass
 The MCP server is agent-agnostic. Example with Claude Code, with the harness as
 its only tool source (check the flags with `claude --help` for your version):
 
-`e2e/mcp.json`:
+Build the extension first (`npm run compile`): the server loads it from `dist/`.
+On its first tool call the server downloads VS Code and builds the extensions
+cache if needed (same as `npm run test:e2e`). `node` must be 24+ (it runs the
+TypeScript directly), and the agent must start it in the repository root.
+
+`e2e/mcp.json` (not committed; it holds a local path):
 
 ```json
 { "mcpServers": { "doorstop-e2e": {
   "command": "node",
-  "args": ["e2e/mcp/server.ts", "--fixture", "regression", "--goal", "try to break the item lifecycle"]
+  "args": ["e2e/mcp/server.ts", "--fixture", "regression", "--goal", "try to break the item lifecycle"],
+  "env": { "E2E_PYTHON": "<path to the interpreter with doorstop-vscode-server>" }
 } } }
 ```
 

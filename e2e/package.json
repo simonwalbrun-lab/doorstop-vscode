@@ -1,0 +1,5 @@
+{
+  "//": "Spec 041: e2e/ is ESM, so Playwright and plain `node e2e/mcp/server.ts` (type stripping) load it the same way.",
+  "private": true,
+  "type": "module"
+}

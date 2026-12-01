@@ -1,7 +1,7 @@
 // Spec 041: one place for timeouts, versions and the test profile (research R2, R3, R4).
 import * as path from 'node:path';
 
-export const repo = path.resolve(__dirname, '..', '..');
+export const repo = path.resolve(import.meta.dirname, '..', '..');
 
 export const timeouts = {
   ready: 120_000, // launch until server ready; cold Python extension activation on CI
