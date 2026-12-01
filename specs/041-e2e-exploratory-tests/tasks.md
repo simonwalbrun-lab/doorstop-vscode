@@ -70,7 +70,7 @@ description: "Task list for spec 041: end-to-end UI tests with recorded AI explo
   - Read the allowlist `run.commands` from `package.json` `contributes.commands`.
   - On close, close the app, then delete the temp dir with a loop that retries `fs.rmSync` every 2 s for up to 30 s (a Python process holds the folder for about 3 s on Windows, research R1). If the test failed, keep the dir and print its path instead.
 - [X] T010 Create `e2e/harness/fixture.ts`: `export const test = base.extend<{ run: Run }>`, which launches `regression` (overridable via `test.use({ fixture })`) and closes with `testInfo.status !== testInfo.expectedStatus` as `failed`.
-- [ ] T011 Add the job `e2e` to `.github/workflows/ci.yml`. The existing jobs stay unchanged.
+- [X] T011 Add the job `e2e` to `.github/workflows/ci.yml`. The existing jobs stay unchanged.
   - Matrix: `os: [ubuntu-latest, windows-latest]` × `vscode: ['1.97.0', stable]`, with `fail-fast: false`.
   - Steps:
     1. checkout with `submodules: true`
