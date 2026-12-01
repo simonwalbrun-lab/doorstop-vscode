@@ -1,5 +1,8 @@
 import * as fs from 'node:fs';
+import * as http from 'node:http';
+import type { AddressInfo } from 'node:net';
 import * as path from 'node:path';
+import type { Duplex } from 'node:stream';
 import { repo } from '../harness/config.ts';
 import { expect, test } from '../harness/fixture.ts';
 import { close, launch, normalize, type Run } from '../harness/launch.ts';
@@ -61,12 +64,35 @@ test('fixture names outside testdata or unknown ones are rejected', async () => 
 });
 
 // Spec 041 FR-017
-test('outbound HTTP is pointed at a dead proxy while the local server stays reachable', async ({ run }) => {
-  const settings = JSON.parse(fs.readFileSync(path.join(run.dir, 'user-data', 'User', 'settings.json'), 'utf-8')) as Record<string, unknown>;
-  expect(settings['http.proxy']).toBe('http://127.0.0.1:9');
-  expect(settings['http.noProxy']).toEqual(['127.0.0.1', 'localhost']);
-  // The tree is filled by requests to the local server, so it is reachable through the proxy setting.
-  expect(await treeSnapshot(run)).toContain('treeitem "ARCH ');
+test('every outbound HTTP request is refused, and the run still works', async ({}, testInfo) => {
+  // A refusing proxy in place of the dead port, so the refusals can be seen: VS Code itself tries the
+  // marketplace, its CDN and Chromium's component updater on start-up. (A client that ignores
+  // http.proxy is not seen.)
+  const outbound: string[] = [];
+  const proxy = http.createServer((req, res) => {
+    outbound.push(`${req.method} ${req.url}`);
+    res.writeHead(502).end();
+  });
+  proxy.on('connect', (req: http.IncomingMessage, socket: Duplex) => {
+    outbound.push(`CONNECT ${req.url}`);
+    socket.end('HTTP/1.1 502 Bad Gateway\r\n\r\n');
+  });
+  await new Promise<void>(resolve => proxy.listen(0, '127.0.0.1', resolve));
+  try {
+    const { port } = proxy.address() as AddressInfo;
+    const run = await launch('regression', { 'http.proxy': `http://127.0.0.1:${port}` });
+    try {
+      // The tree is filled by requests to the local server, so http.noProxy keeps it reachable.
+      expect(await treeSnapshot(run)).toContain('treeitem "ARCH ');
+    } finally {
+      await close(run, false);
+    }
+    await testInfo.attach('refused-outbound.txt', { body: outbound.join('\n'), contentType: 'text/plain' });
+    expect(outbound.length, 'http.proxy took effect: VS Code\'s own start-up requests reached the proxy').toBeGreaterThan(0);
+    expect(outbound.filter(r => /127\.0\.0\.1|localhost/.test(r)), 'local server traffic bypasses the proxy').toEqual([]);
+  } finally {
+    proxy.close();
+  }
 });
 
 // Spec 041 FR-005 (observation values): the run's path never reaches a value, on either OS.

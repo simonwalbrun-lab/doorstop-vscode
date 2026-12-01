@@ -16,7 +16,8 @@ export interface Run {
   commands: Set<string>;
 }
 
-export async function launch(fixture: string): Promise<Run> {
+/** `settings` override the test profile's user settings (research R3) for this run only. */
+export async function launch(fixture: string, settings: Record<string, unknown> = {}): Promise<Run> {
   const source = fixturePath(fixture);
   const exe = process.env.E2E_VSCODE_EXE;
   const cache = process.env.E2E_EXTENSIONS_CACHE;
@@ -31,38 +32,41 @@ export async function launch(fixture: string): Promise<Run> {
   fs.cpSync(source, workspace, { recursive: true });
   fs.cpSync(cache, extensions, { recursive: true });
   fs.mkdirSync(path.join(userData, 'User'), { recursive: true });
-  fs.writeFileSync(path.join(userData, 'User', 'settings.json'), JSON.stringify(userSettings(pythonPath()), null, 2));
+  fs.writeFileSync(path.join(userData, 'User', 'settings.json'), JSON.stringify({ ...userSettings(pythonPath()), ...settings }, null, 2));
 
   // Inherited VS Code variables (e.g. from a VS Code terminal) would attach to that instance.
   const env = Object.fromEntries(Object.entries(process.env)
     .filter(([k]) => !k.startsWith('VSCODE_') && k !== 'ELECTRON_RUN_AS_NODE' && !k.startsWith('E2E_'))) as Record<string, string>;
-  const app = await _electron.launch({
-    executablePath: exe,
-    env,
-    timeout: 60_000,
-    args: [
-      `--extensionDevelopmentPath=${repo}`,
-      `--user-data-dir=${userData}`,
-      `--extensions-dir=${extensions}`,
-      '--locale=en',
-      '--disable-workspace-trust', // test profile only: the temp copy is otherwise untrusted (Principle IX)
-      '--skip-welcome',
-      '--skip-release-notes',
-      '--disable-telemetry',
-      '--disable-updates',
-      '--use-inmemory-secretstorage',
-      workspace,
-    ],
-  });
-  const run: Run = { dir, workspace, fixture, app, window: await app.firstWindow(), commands: contributedCommands() };
+  let app: ElectronApplication | undefined;
   try {
+    app = await _electron.launch({
+      executablePath: exe,
+      env,
+      timeout: 60_000,
+      args: [
+        `--extensionDevelopmentPath=${repo}`,
+        `--user-data-dir=${userData}`,
+        `--extensions-dir=${extensions}`,
+        '--locale=en',
+        '--disable-workspace-trust', // test profile only: the temp copy is otherwise untrusted (Principle IX)
+        '--skip-welcome',
+        '--skip-release-notes',
+        '--disable-telemetry',
+        '--disable-updates',
+        '--use-inmemory-secretstorage',
+        workspace,
+      ],
+    });
+    const run: Run = { dir, workspace, fixture, app, window: await app.firstWindow(), commands: contributedCommands() };
     await app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0]?.setSize(1280, 800));
     await waitUntilReady(run);
+    return run;
   } catch (error) {
-    await close(run, true);
+    // Also when Electron never started: say where the run folder is instead of leaking it silently.
+    await app?.close().catch(() => undefined);
+    console.log(`run folder kept for inspection: ${dir}`);
     throw error;
   }
-  return run;
 }
 
 /** Closes VS Code and removes the run folder; after a failure the folder is kept for inspection. */

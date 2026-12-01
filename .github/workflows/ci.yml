@@ -66,13 +66,8 @@ jobs:
           python-version: "3.12"
       - run: pip install -e ./server
       - run: npm ci
-      - if: runner.os == 'Linux'
-        run: xvfb-run -a npm run test:e2e
-        env:
-          E2E_VSCODE_VERSION: ${{ matrix.vscode }}
-          E2E_PYTHON: ${{ steps.py.outputs.python-path }}
-      - if: runner.os == 'Windows'
-        run: npm run test:e2e
+      - shell: bash
+        run: ${{ runner.os == 'Linux' && 'xvfb-run -a ' || '' }}npm run test:e2e
         env:
           E2E_VSCODE_VERSION: ${{ matrix.vscode }}
           E2E_PYTHON: ${{ steps.py.outputs.python-path }}
