@@ -1,0 +1,16 @@
+{
+    // Spec 041: run directly by Playwright and Node's type stripping, never emitted.
+    "compilerOptions": {
+        "module": "nodenext",
+        "moduleResolution": "nodenext",
+        "target": "ES2022",
+        "lib": ["ES2022", "DOM"],
+        "types": ["node"],
+        "strict": true,
+        "noEmit": true,
+        "allowImportingTsExtensions": true,
+        "erasableSyntaxOnly": true,
+        "skipLibCheck": true
+    },
+    "include": ["**/*.ts"]
+}

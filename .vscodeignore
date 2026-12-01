@@ -28,6 +28,9 @@ specs/**
 .readthedocs.yaml
 mkdocs.yml
 site/**
+e2e/**
+playwright-report/**
+test-results/**
 setup-helper.md
 findings.md
 package-lock.json

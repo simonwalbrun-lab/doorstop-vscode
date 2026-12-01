@@ -12,3 +12,9 @@ server/**/*.egg-info/
 __pycache__/
 .claude/settings.json
 site/
+
+# Spec 041 end-to-end tests
+e2e/runs/
+e2e/.cache/
+playwright-report/
+test-results/

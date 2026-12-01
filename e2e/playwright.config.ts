@@ -1,0 +1,16 @@
+import { defineConfig } from '@playwright/test';
+
+// Spec 041: one VS Code at a time, no retries (Constitution VI: a flaky test is fixed, not retried).
+export default defineConfig({
+  testDir: 'tests',
+  workers: 1,
+  retries: 0,
+  fullyParallel: false,
+  timeout: 5 * 60_000,
+  reporter: [['list'], ['html', { open: 'never', outputFolder: '../playwright-report' }]],
+  outputDir: '../test-results',
+  use: {
+    screenshot: 'only-on-failure',
+    trace: 'retain-on-failure',
+  },
+});

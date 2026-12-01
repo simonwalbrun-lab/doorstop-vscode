@@ -998,11 +998,14 @@
     "compile-tests": "tsc -p . --outDir out",
     "watch-tests": "tsc -p . -w --outDir out",
     "pretest": "npm run compile-tests && npm run compile && npm run lint",
-    "check-types": "tsc --noEmit",
-    "lint": "eslint src",
-    "test": "vscode-test"
+    "check-types": "tsc --noEmit && tsc -p e2e --noEmit",
+    "lint": "eslint src e2e",
+    "test": "vscode-test",
+    "pretest:e2e": "npm run compile",
+    "test:e2e": "playwright test -c e2e"
   },
   "devDependencies": {
+    "@playwright/test": "1.64.0",
     "@types/mocha": "^10.0.10",
     "@types/node": "24.x",
     "@types/vscode": "^1.97.0",
@@ -1013,7 +1016,8 @@
     "npm-run-all": "^4.1.5",
     "typescript": "^6.0.3",
     "typescript-eslint": "^8.61.1",
-    "vis-network": "10.1.2"
+    "vis-network": "10.1.2",
+    "yaml": "^2.9.1"
   },
   "overrides": {
     "diff": "^8.0.4",

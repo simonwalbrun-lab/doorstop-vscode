@@ -1,6 +1,9 @@
 import typescriptEslint from "typescript-eslint";
 
 export default [{
+    // Spec 041: downloaded VS Code extensions (they ship their own eslint configs) and run output.
+    ignores: ["e2e/.cache/**", "e2e/runs/**"],
+}, {
     files: ["**/*.ts"],
 }, {
     plugins: {
