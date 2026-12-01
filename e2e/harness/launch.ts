@@ -12,8 +12,11 @@ export interface Run {
   fixture: string;
   app: ElectronApplication;
   window: Page;
-  /** Commands contributed by this extension: the only ones `command.run` may run (research R5). */
-  commands: Set<string>;
+  /**
+   * Commands contributed by this extension, id -> Command Palette label ("Category: Title"): the only
+   * ones `command.run` may run (research R5).
+   */
+  commands: Map<string, string>;
 }
 
 /** `settings` override the test profile's user settings (research R3) for this run only. */
@@ -120,9 +123,21 @@ function fixturePath(fixture: string): string {
   return source;
 }
 
-function contributedCommands(): Set<string> {
-  const pkg = JSON.parse(fs.readFileSync(path.join(repo, 'package.json'), 'utf-8')) as { contributes: { commands: { command: string }[] } };
-  return new Set(pkg.contributes.commands.map(c => c.command));
+function contributedCommands(): Map<string, string> {
+  type Command = { command: string; title: string; category?: string };
+  const pkg = JSON.parse(fs.readFileSync(path.join(repo, 'package.json'), 'utf-8')) as { contributes: { commands: Command[] } };
+  return new Map(pkg.contributes.commands.map(c => [c.command, c.category ? `${c.category}: ${c.title}` : c.title]));
+}
+
+/**
+ * Sets the text of the open quick input (palette, Quick Open, Go to Line, input box). The widget shows
+ * before its field has focus, so typed keys get lost; filling the field does not. The field's role
+ * differs between versions (combobox in 1.97, textbox in stable), its class does not (research R5).
+ */
+export async function fillQuickInput(window: Page, text: string): Promise<void> {
+  const field = window.locator('.quick-input-widget .quick-input-box input');
+  await expect(field).toBeVisible({ timeout: timeouts.target });
+  await field.fill(text);
 }
 
 async function waitUntilReady(run: Run): Promise<void> {
@@ -132,11 +147,8 @@ async function waitUntilReady(run: Run): Promise<void> {
   await window.locator('.activitybar [aria-label^="Doorstop"]').first().click();
   await expect(window.getByRole('tree', { name: 'Explorer' }).getByRole('treeitem').first()).toBeVisible({ timeout: timeouts.ready });
   // Start every run without toasts.
-  // F1 focuses the palette's field with ">" already typed. The field's role differs between versions
-  // (combobox in 1.97, textbox in stable), so type into the focus instead of locating it.
   await window.keyboard.press('F1');
-  await expect(window.locator('.quick-input-widget')).toBeVisible({ timeout: timeouts.target });
-  await window.keyboard.type('Notifications: Clear All Notifications');
+  await fillQuickInput(window, '>Notifications: Clear All Notifications');
   await expect(window.locator('.quick-input-list .monaco-list-row').first()).toContainText('Clear All Notifications', { timeout: timeouts.target });
   await window.keyboard.press('Enter');
   await expect(window.locator('.notifications-toasts .notification-toast')).toHaveCount(0, { timeout: timeouts.target });

@@ -40,7 +40,7 @@ fails with an error message (`target not found: …`, `not allowed: …`,
 |---|---|---|
 | `area` | One of `tree`, `editor`, `codelens`, `hover`, `notifications`, `quickInput`, `menu`, `webview`, `notebookOutput`, `file` | |
 | `title` | Tab title of the webview | `webview` only |
-| `cell` | Zero-based cell index | `notebookOutput` only |
+| — | (`notebookOutput` has no parameter: all outputs of the visible notebook, in screen order) | |
 | `path` | Path relative to the workspace copy, `/` separators | `file` only; must stay inside the copy |
 | `value` | Text read after the area settled, `\n` line endings | |
 | `check` | `true`: compared on replay; `false`: information | Recorder writes `false`; the agent's `report_finding` or the developer sets `true` (FR-013) |

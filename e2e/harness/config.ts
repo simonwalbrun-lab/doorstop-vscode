@@ -39,6 +39,25 @@ export function userSettings(python: string): Record<string, unknown> {
     'window.menuStyle': 'custom', // context menus in the DOM
     'window.dialogStyle': 'custom', // modal confirmations in the DOM
     'files.simpleDialog.enable': true, // open/save dialogs as quick input, not native OS dialogs
+    // Background problem checks (spec 032) add tree badges seconds after an area looks settled; a
+    // test about problems turns them on with test.use({ settings }).
+    'doorstop.problemReporting': 'off',
+    // Spec 040 shows a "no GitHub or GitLab remote" toast seconds after start-up; the fixture copy has
+    // no git remote. Copilot chat opens a side panel in stable.
+    'doorstop.issueComments.enabled': false,
+    'chat.disableAIFeatures': true,
+    'workbench.secondarySideBar.defaultVisibility': 'hidden',
+    // One logical line per observed editor line: wrapping depends on the OS font (also Markdown,
+    // which wraps by default and is the Document View's language).
+    'editor.wordWrap': 'off',
+    '[markdown]': { 'editor.wordWrap': 'off' },
+    // editor.type must type exactly what a step says: no auto-closing, auto-indent or suggestions.
+    'editor.autoClosingBrackets': 'never',
+    'editor.autoClosingQuotes': 'never',
+    'editor.autoIndent': 'none',
+    'editor.quickSuggestions': { other: false, comments: false, strings: false },
+    'editor.suggestOnTriggerCharacters': false,
+    'editor.acceptSuggestionOnEnter': 'off',
     // FR-017: outbound HTTP goes to a dead port; the extension's local server stays reachable.
     'http.proxy': 'http://127.0.0.1:9',
     'http.noProxy': ['127.0.0.1', 'localhost'],

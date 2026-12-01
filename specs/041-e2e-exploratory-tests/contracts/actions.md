@@ -23,12 +23,12 @@ observation of any area waits until that area has settled (research R4).
 | `editor.open` | `path: string` | Opens a workspace file via Quick Open; path must stay inside the workspace copy |
 | `editor.type` | `text: string`, `line?: number`, `column?: number` | Moves the cursor (1-based) if given, then types |
 | `editor.save` | — | Saves the active editor |
-| `codelens.click` | `title: string`, `line?: number` | Clicks the CodeLens with that title (on that line) |
-| `hover.open` | `line: number`, `column: number` | Moves the mouse over that position in the active editor |
+| `codelens.click` | `title: string`, `line?: number` | Without `line`: clicks the only CodeLens with that title (several: error). With `line`: runs that line's lens through "Show CodeLens Commands for Current Line" |
+| `hover.open` | `line: number`, `column: number` | Puts the cursor there and runs "Show Hover" (Ctrl+K Ctrl+I): no mouse coordinates |
 | `webview.click` | `title: string` (tab title), `role: string`, `name: string` | Clicks the element with that ARIA role and accessible name |
 | `webview.type` | `title`, `role`, `name`, `text: string` | Fills the element |
-| `notebook.editCell` | `cell: number`, `text: string` | Replaces the cell's text |
-| `notebook.runCell` | `cell: number` | Runs the cell |
+| `notebook.editCell` | `cell: number`, `text: string` | Replaces the cell's text; cells are reached by keyboard (the list is virtualized), confirmed by the status bar's "Cell n of m" |
+| `notebook.runCell` | `cell: number` | Runs the cell ("Notebook: Execute Cell"; Ctrl+Enter would insert a cell in command mode) |
 
 Errors (the action's result, recorded as `error`):
 
@@ -40,7 +40,7 @@ Errors (the action's result, recorded as `error`):
 
 | `area` | Parameters | Value |
 |---|---|---|
-| `tree` | — | ARIA snapshot of `doorstop.treeView` |
+| `tree` | — | One line per row of `doorstop.treeView`: two spaces per level, the row's name, `[expanded]`, `[selected]` |
 | `editor` | — | Visible lines of the active editor |
 | `codelens` | — | One CodeLens title per line, top to bottom |
 | `hover` | — | ARIA snapshot of the visible hover, or empty |
@@ -48,7 +48,7 @@ Errors (the action's result, recorded as `error`):
 | `quickInput` | — | ARIA snapshot of the open quick input, or empty |
 | `menu` | — | ARIA snapshot of the open context menu, or empty |
 | `webview` | `title` | ARIA snapshot of the webview's body |
-| `notebookOutput` | `cell` | ARIA snapshot of the cell's output |
+| `notebookOutput` | — | ARIA snapshots of all outputs of the visible notebook, in screen order |
 | `file` | `path` | File content, or the sorted entry names of a folder (one per line, folders end with `/`) |
 
 An observation that does not settle within 10 s fails with
@@ -58,6 +58,7 @@ An observation that does not settle within 10 s fails with
 
 `e2e/harness/fixture.ts` extends Playwright's `test` with a `run` fixture
 (launches on use, closes after the test). A check in a scripted test is
-`await expectObservation(run, observation, expected)`. Its failure message
+`await expectObservation(run, observation, expected)` (`expected`: exact string or RegExp). Like
+Playwright's assertions it re-observes until the value matches or 10 s pass. Its failure message
 names the step (the test's own counter), the expected and the actual value
 (FR-007).

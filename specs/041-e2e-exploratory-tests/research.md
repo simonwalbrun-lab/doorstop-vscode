@@ -144,15 +144,15 @@ first task (the spike, R1) has to confirm.
 
   | Area | Source |
   |---|---|
-  | `tree` | ARIA snapshot of the `doorstop.treeView` tree |
+  | `tree` | one line per row: indentation by level, name without ", has actions", `[expanded]`, `[selected]`. Not the raw ARIA snapshot: it holds the inline toolbar of the row under the mouse, and 1.97 and stable differ in toolbar names and that suffix (found in Phase 3) |
   | `editor` | text of the visible lines of the active editor (`.view-lines`), with non-breaking spaces normalized |
-  | `codelens` | texts of `.codelens-decoration` in the active editor, top to bottom |
+  | `codelens` | one line per visible `.codelens-decoration` (`textContent`, "A | B | C"), top to bottom; `innerText` breaks between links and is empty for rows scrolled out of view |
   | `hover` | ARIA snapshot of the visible `.monaco-hover` |
   | `notifications` | ARIA snapshot of the toast container |
   | `quickInput` | ARIA snapshot of the open quick pick or input box |
   | `menu` | ARIA snapshot of the open context menu |
   | `webview` | ARIA snapshot of the body of the active webview (`iframe.webview.ready` → `#active-frame`), selected by its editor tab title |
-  | `notebookOutput` | ARIA snapshot of one cell's output (the notebook output webview, via `frameLocator`) |
+  | `notebookOutput` | ARIA snapshots of all outputs of the visible notebook, in screen order (the output webview keys them by cell id, not index) |
   | `file` | content of a file, or the sorted names in a folder, inside the run's workspace copy |
 
   Line endings are normalized to `\n` before storing or comparing. Every
@@ -160,6 +160,13 @@ first task (the spike, R1) has to confirm.
   covers drive-letter case, `\` and `/` separators, and the `\\` escaping that
   ARIA snapshots use. Without it, tree rows contain the temp path and no tree
   check could ever replay (spike result, R1).
+- **Checks retry** (found in Phase 3): an effect can start after an area looked settled (Add Item's
+  server round trip takes ~1 s), so `expectObservation` re-observes until the value matches or 10 s
+  pass, like Playwright's own assertions. Other Phase 3 findings: VS Code ignores a click right after
+  a context menu opens (entries are picked by hover + Enter); the quick input field must be filled,
+  not typed into (keys before it has focus get lost); hidden menus stay in the DOM (only the visible
+  `menu` role counts); test profile turns off problem badges, issue-comment toasts, Copilot chat,
+  the secondary side bar and word wrap.
 - **Settled**: an area is read every 200 ms; it counts as settled when two
   consecutive reads are equal and no progress indicator is visible (any
   `.monaco-progress-container.active`, including progress toasts). Timeout 10 s;
