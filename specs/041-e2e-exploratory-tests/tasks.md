@@ -28,7 +28,7 @@ description: "Task list for spec 041: end-to-end UI tests with recorded AI explo
 - [X] T002 [P] Add `"include": ["src"]` to the root `tsconfig.json`, so `rootDir: src` ignores `e2e/`. Create `e2e/tsconfig.json`: `module`/`moduleResolution` `nodenext`, `target ES2022`, `strict`, `noEmit`, `allowImportingTsExtensions`, `erasableSyntaxOnly`, `types: ["node"]`, include `**/*.ts`. Check that `npm run compile-tests` still emits the same `out/` files as before.
 - [X] T003 [P] Add `e2e/runs/`, `e2e/.cache/`, `playwright-report/` and `test-results/` to `.gitignore`.
 - [X] T004 Create `e2e/playwright.config.ts`: `testDir: 'tests'`, `workers: 1`, `retries: 0`, `fullyParallel: false`, `timeout: 5 * 60_000`, `use: { screenshot: 'only-on-failure', trace: 'retain-on-failure' }`, reporter `list` plus `html` (open: `never`).
-- [ ] T005 **Spike (gate)** in `e2e/tests/spike.spec.ts`:
+- [X] T005 **Spike (gate)** in `e2e/tests/spike.spec.ts`:
   - Download VS Code with `downloadAndUnzipVSCode(process.env.E2E_VSCODE_VERSION ?? 'stable')` from `@vscode/test-electron`.
   - Install `ms-python.python` with the VS Code CLI (`resolveCliArgsFromVSCodeExecutablePath`) into a temp `--extensions-dir`.
   - Copy `testdata/regression` to a temp folder.
@@ -64,7 +64,7 @@ description: "Task list for spec 041: end-to-end UI tests with recorded AI explo
 - [ ] T009 Implement `e2e/harness/launch.ts`: `launch(fixture: string): Promise<Run>` and `close(run, failed: boolean)`, following [data-model.md](data-model.md) "Run" and research R3. The details:
   - Validate the fixture name: it must match `^[a-z0-9-]+$`, `testdata/<name>` must exist, and a `.doorstop.yml` must be in it or below.
   - Make a temp dir with `workspace/` (a copy of the fixture), `user-data/User/settings.json` (from config), and `extensions/` (a copy of the cache).
-  - `_electron.launch` with `--extensionDevelopmentPath=<repo>` (or install `E2E_VSIX`), `--user-data-dir`, `--extensions-dir`, `--locale en`, `--disable-workspace-trust`, `--skip-welcome`, `--skip-release-notes`, plus the Linux flags from T005.
+  - `_electron.launch` with `--extensionDevelopmentPath=<repo>` (or install `E2E_VSIX`), `--user-data-dir`, `--extensions-dir`, `--locale en`, `--disable-workspace-trust`, `--skip-welcome`, `--skip-release-notes`, (no extra Linux flags needed, T005).
   - Set the window size to 1280×800 through `electronApp.evaluate`.
   - The run is ready when the "Doorstop server is ready." toast has appeared and the `doorstop.treeView` tree has at least one row. Then run "Notifications: Clear All Notifications". Fail after 120 s.
   - Read the allowlist `run.commands` from `package.json` `contributes.commands`.

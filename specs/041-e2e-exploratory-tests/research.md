@@ -51,9 +51,14 @@ first task (the spike, R1) has to confirm.
     attach to that instance.
   - Extra launch arguments: `--disable-telemetry`, `--disable-updates`,
     `--use-inmemory-secretstorage` (no OS keychain prompt).
-- **Still open: Ubuntu under `xvfb-run`.** This needs a CI run (or WSL) and has
-  not been done yet. Linux flags can be passed through `E2E_LINUX_ARGS` in the
-  spike.
+- **Spike result, Ubuntu (2026-12-01)**: confirmed on `ubuntu-latest` under
+  `xvfb-run -a`, with VS Code 1.97.0 and stable. The run was
+  [46742642162](https://github.com/simonwalbrun-lab/doorstop-vscode/actions/runs/46742642162)
+  with the temporary workflow `e2e-spike.yml`. **No extra Linux flags are
+  needed** (`E2E_LINUX_ARGS` was empty): no `--no-sandbox`, no
+  `--disable-gpu`. The interpreter from `actions/setup-python`
+  (`steps.<id>.outputs.python-path`) plus `pip install -e ./server` is enough
+  for `E2E_PYTHON`. **Decision: `_electron` stays; no WebdriverIO fallback.**
 
 ## R2 — Python and the real server in a fresh VS Code profile
 
