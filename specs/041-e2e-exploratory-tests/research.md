@@ -114,6 +114,7 @@ first task (the spike, R1) has to confirm.
   | `extensions.autoUpdate`, `extensions.autoCheckUpdates` | `false` | no network, no toasts |
   | `telemetry.telemetryLevel` | `off` | no network |
   | `window.menuStyle` | `custom` | context menus in the DOM |
+  | `window.titleBarStyle` | `custom` | 1.97 has no `window.menuStyle`, and on Linux its native title bar makes context menus native, outside the DOM (found in Phase 3 CI, ubuntu + 1.97.0) |
   | `window.dialogStyle` | `custom` | modal confirmations in the DOM |
   | `files.simpleDialog.enable` | `true` | open/save dialogs as quick input, not native OS dialogs |
   | `workbench.reduceMotion` | `on` | no animations between snapshots |

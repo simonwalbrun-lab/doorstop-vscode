@@ -37,6 +37,9 @@ export function userSettings(python: string): Record<string, unknown> {
     'extensions.autoCheckUpdates': false,
     'telemetry.telemetryLevel': 'off',
     'window.menuStyle': 'custom', // context menus in the DOM
+    // 1.97 has no window.menuStyle; on Linux its default native title bar also makes context menus
+    // native (not in the DOM). A custom title bar brings them back.
+    'window.titleBarStyle': 'custom',
     'window.dialogStyle': 'custom', // modal confirmations in the DOM
     'files.simpleDialog.enable': true, // open/save dialogs as quick input, not native OS dialogs
     // Background problem checks (spec 032) add tree badges seconds after an area looks settled; a
