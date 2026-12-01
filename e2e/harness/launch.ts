@@ -132,10 +132,11 @@ async function waitUntilReady(run: Run): Promise<void> {
   await window.locator('.activitybar [aria-label^="Doorstop"]').first().click();
   await expect(window.getByRole('tree', { name: 'Explorer' }).getByRole('treeitem').first()).toBeVisible({ timeout: timeouts.ready });
   // Start every run without toasts.
+  // F1 focuses the palette's field with ">" already typed. The field's role differs between versions
+  // (combobox in 1.97, textbox in stable), so type into the focus instead of locating it.
   await window.keyboard.press('F1');
-  const input = window.locator('.quick-input-widget input');
-  await expect(input).toBeVisible({ timeout: timeouts.target });
-  await input.fill('>Notifications: Clear All Notifications');
+  await expect(window.locator('.quick-input-widget')).toBeVisible({ timeout: timeouts.target });
+  await window.keyboard.type('Notifications: Clear All Notifications');
   await expect(window.locator('.quick-input-list .monaco-list-row').first()).toContainText('Clear All Notifications', { timeout: timeouts.target });
   await window.keyboard.press('Enter');
   await expect(window.locator('.notifications-toasts .notification-toast')).toHaveCount(0, { timeout: timeouts.target });

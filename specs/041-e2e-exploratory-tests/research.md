@@ -188,6 +188,11 @@ first task (the spike, R1) has to confirm.
   read any file on the machine. Scripted tests use the same API and therefore the
   same limits.
 - **Target lookup**: 5 s, then the action fails with "target not found: …".
+- **Quick input differs between versions** (found in Phase 2 CI): the text field
+  is a `combobox` in 1.97 and a `textbox` in stable, and 1.97 also has checkbox
+  `input`s in the widget. Actions that type into the Command Palette or a quick
+  pick (`command.run`, `input.type`) wait for `.quick-input-widget` and type into
+  the focused field instead of locating it.
 
 ## R6 — Step script format and replay
 
