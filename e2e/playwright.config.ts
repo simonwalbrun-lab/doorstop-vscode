@@ -3,6 +3,7 @@ import { defineConfig } from '@playwright/test';
 // Spec 041: one VS Code at a time, no retries (Constitution VI: a flaky test is fixed, not retried).
 export default defineConfig({
   testDir: 'tests',
+  globalSetup: './harness/globalSetup.ts',
   workers: 1,
   retries: 0,
   fullyParallel: false,

@@ -2,7 +2,8 @@ name: CI
 
 on:
   push:
-    branches: [main]
+    # 041-…: temporary, so the spec 041 branch gets CI without a PR. Remove before merge (tasks.md T040).
+    branches: [main, 041-e2e-exploratory-tests]
   pull_request:
 
 jobs:
@@ -41,6 +42,47 @@ jobs:
       - run: pip install -e "./server[dev]"
       - run: npm ci
       - run: xvfb-run -a npm test
+
+  # UI end-to-end tests (spec 041): a real VS Code driven by Playwright against the
+  # real Doorstop server. Both OSes and both ends of engines.vscode (Principle V).
+  e2e:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        vscode: ['1.97.0', stable]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: true
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - uses: actions/setup-python@v5
+        id: py
+        with:
+          python-version: "3.12"
+      - run: pip install -e ./server
+      - run: npm ci
+      - if: runner.os == 'Linux'
+        run: xvfb-run -a npm run test:e2e
+        env:
+          E2E_VSCODE_VERSION: ${{ matrix.vscode }}
+          E2E_PYTHON: ${{ steps.py.outputs.python-path }}
+      - if: runner.os == 'Windows'
+        run: npm run test:e2e
+        env:
+          E2E_VSCODE_VERSION: ${{ matrix.vscode }}
+          E2E_PYTHON: ${{ steps.py.outputs.python-path }}
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: e2e-${{ matrix.os }}-${{ matrix.vscode }}
+          path: |
+            playwright-report/
+            test-results/
 
   # PDF export end to end (spec 027): Doorstop HTML publish -> in-repo export
   # script -> PDFs. Chromium is downloaded here, during setup, not by the test.

@@ -50,26 +50,26 @@ description: "Task list for spec 041: end-to-end UI tests with recorded AI explo
 
 **Purpose**: a fresh, ready VS Code with the real server, for every test (FR-001, FR-002, FR-003, FR-017).
 
-- [ ] T006 Create `e2e/harness/config.ts` with:
+- [X] T006 Create `e2e/harness/config.ts` with:
   - timeouts: launch-to-ready 120 s, action target 5 s, settle poll 200 ms with a 10 s maximum;
   - the per-version `ms-python.python` pins from T005;
   - the user settings from research R3: `workbench.startupEditor: none`, `update.mode: none`, `extensions.autoUpdate: false`, `extensions.autoCheckUpdates: false`, `telemetry.telemetryLevel: off`, `window.menuStyle: custom`, `window.dialogStyle: custom`, `files.simpleDialog.enable: true`, `workbench.reduceMotion: on`, `http.proxy: http://127.0.0.1:9`, `http.noProxy: ["127.0.0.1", "localhost"]`, `workbench.tips.enabled: false`, `python.defaultInterpreterPath`;
-  - env handling: `E2E_PYTHON` is required, and when it is missing the run fails with a message naming the variable. `E2E_VSCODE_VERSION` defaults to `stable`, and `E2E_VSIX` is optional.
-- [ ] T007 Create `e2e/harness/globalSetup.ts` and register it as `globalSetup` in `e2e/playwright.config.ts` (left out in T004 until the file exists). Download VS Code for `E2E_VSCODE_VERSION` (cached in `.vscode-test/`). When `e2e/.cache/extensions-<version>/` is missing, install `ms-python.python@2026.10.0` into it, uninstall `ms-python.vscode-pylance` and `ms-python.debugpy`, then delete every folder that `extensions.json` does not list, plus `.obsolete` (research R2; take the code from `e2e/tests/spike.spec.ts`).
-- [ ] T008 [P] Write `e2e/tests/launch.spec.ts` (fails until T009/T010). It needs four tests:
+  - env handling: `E2E_PYTHON` is required, and when it is missing the run fails with a message naming the variable. `E2E_VSCODE_VERSION` defaults to `stable`. (No `E2E_VSIX`: the plan allowed dev path *or* VSIX; the dev path is enough.)
+- [X] T007 Create `e2e/harness/globalSetup.ts` and register it as `globalSetup` in `e2e/playwright.config.ts` (left out in T004 until the file exists). Download VS Code for `E2E_VSCODE_VERSION` (cached in `.vscode-test/`). When `e2e/.cache/extensions-<version>/` is missing, install `ms-python.python@2026.10.0` into it, uninstall `ms-python.vscode-pylance` and `ms-python.debugpy`, then delete every folder that `extensions.json` does not list, plus `.obsolete` (research R2; take the code from `e2e/tests/spike.spec.ts`).
+- [X] T008 [P] Write `e2e/tests/launch.spec.ts` (fails until T009/T010). It needs four tests:
   - (a) `// Spec 041 FR-001, FR-002`: the run is ready, and the tree shows the root document `workspace` (rows are labelled by folder name, research R1) and `ARCH`, `EMPTY`, `MD` from the real server; values contain `<workspace>`, never the temp path.
-  - (b) `// Spec 041 FR-003` (SC-004): check `REQ-001.yml` exists, delete REQ-001 through the extension, then start a new run and check `REQ-001.yml` exists again. Afterwards, `testdata/regression` must have the same file list and contents as before the test.
+  - (b) `// Spec 041 FR-003` (SC-004): check `REQ-001.yml` exists, delete `REQ-001.yml` in the run's workspace copy (UI actions only arrive in US1; FR-003 is about the copy), then start a new run and check `REQ-001.yml` exists again. Afterwards, `testdata/regression` must have the same file list and contents as before the test.
   - (c) `// Spec 041 FR-003`: the fixture name `../x` is rejected with a message, and so is an unknown fixture name.
   - (d) `// Spec 041 FR-017`: the run's `settings.json` holds the dead `http.proxy`, and the extension still reaches its local server.
-- [ ] T009 Implement `e2e/harness/launch.ts`: `launch(fixture: string): Promise<Run>` and `close(run, failed: boolean)`, following [data-model.md](data-model.md) "Run" and research R3. The details:
+- [X] T009 Implement `e2e/harness/launch.ts`: `launch(fixture: string): Promise<Run>` and `close(run, failed: boolean)`, following [data-model.md](data-model.md) "Run" and research R3. The details:
   - Validate the fixture name: it must match `^[a-z0-9-]+$`, `testdata/<name>` must exist, and a `.doorstop.yml` must be in it or below.
   - Make a temp dir with `workspace/` (a copy of the fixture), `user-data/User/settings.json` (from config), and `extensions/` (a copy of the cache).
-  - `_electron.launch` with `--extensionDevelopmentPath=<repo>` (or install `E2E_VSIX`), `--user-data-dir`, `--extensions-dir`, `--locale en`, `--disable-workspace-trust`, `--skip-welcome`, `--skip-release-notes`, (no extra Linux flags needed, T005).
+  - `_electron.launch` with `--extensionDevelopmentPath=<repo>`, `--user-data-dir`, `--extensions-dir`, `--locale en`, `--disable-workspace-trust`, `--skip-welcome`, `--skip-release-notes`, (no extra Linux flags needed, T005).
   - Set the window size to 1280×800 through `electronApp.evaluate`.
   - The run is ready when the "Doorstop server is ready." toast has appeared and the `doorstop.treeView` tree has at least one row. Then run "Notifications: Clear All Notifications". Fail after 120 s.
   - Read the allowlist `run.commands` from `package.json` `contributes.commands`.
   - On close, close the app, then delete the temp dir with a loop that retries `fs.rmSync` every 2 s for up to 30 s (a Python process holds the folder for about 3 s on Windows, research R1). If the test failed, keep the dir and print its path instead.
-- [ ] T010 Create `e2e/harness/fixture.ts`: `export const test = base.extend<{ run: Run }>`, which launches `regression` (overridable via `test.use({ fixture })`) and closes with `testInfo.status !== testInfo.expectedStatus` as `failed`.
+- [X] T010 Create `e2e/harness/fixture.ts`: `export const test = base.extend<{ run: Run }>`, which launches `regression` (overridable via `test.use({ fixture })`) and closes with `testInfo.status !== testInfo.expectedStatus` as `failed`.
 - [ ] T011 Add the job `e2e` to `.github/workflows/ci.yml`. The existing jobs stay unchanged.
   - Matrix: `os: [ubuntu-latest, windows-latest]` × `vscode: ['1.97.0', stable]`, with `fail-fast: false`.
   - Steps:
@@ -233,7 +233,7 @@ Each test below gets its trace comment and uses the `run` fixture and `expectObs
 - [ ] T037 [P] `e2e/tests/boundaries.spec.ts`. `// Spec 041 FR-016`: import `.vscode-test.mjs` and assert that none of its `files` globs matches a file under `e2e/`. Import `e2e/playwright.config.ts` and assert that its `testDir` matches no file under `src/test/`.
 - [ ] T038 [P] Add an "End-to-end tests" part to the contributing section of `README.md`. Cover `E2E_PYTHON`, `npm run test:e2e`, replaying with `E2E_SCRIPTS`, and saving a run by moving it to `e2e/recorded/`. Link `specs/041-e2e-exploratory-tests/quickstart.md` for exploratory runs.
 - [ ] T039 [P] Add a `CHANGELOG.md` "Unreleased" entry: end-to-end UI test suite with recorded, replayable AI exploration (spec 041).
-- [ ] T040 Run `npm test` and confirm that the existing suites report the same tests and results as on `main` (FR-016, SC-005). Run `npm run compile` (lint and type-check incl. `e2e/`). Run `npm run test:e2e` locally on Windows. Confirm all four CI `e2e` jobs are green.
+- [ ] T040 Remove the temporary `041-e2e-exploratory-tests` branch trigger from `.github/workflows/ci.yml` (added in T011). Run `npm test` and confirm that the existing suites report the same tests and results as on `main` (FR-016, SC-005). Run `npm run compile` (lint and type-check incl. `e2e/`). Run `npm run test:e2e` locally on Windows. Confirm all four CI `e2e` jobs are green.
 - [ ] T041 [manual] Quickstart §3: run an exploratory session with Claude Code limited to the `doorstop-e2e` MCP tools (goal "try to break the item lifecycle"). Interrupt one run with Ctrl+C, and replay the left script with `E2E_SCRIPTS`. Move one useful script to `e2e/recorded/` and confirm it passes in CI (FR-015, SC-003, SC-006).
 - [ ] T042 Set `**Status**: Implemented` in `specs/041-e2e-exploratory-tests/spec.md` in the change that completes T040.
 

@@ -136,7 +136,7 @@ first task (the spike, R1) has to confirm.
   temp folder. On a failed test the folder is kept and its path is printed.
 - **Alternatives**: `--extensionDevelopmentPath` vs installing the built VSIX:
   the dev path is chosen because it needs no packaging step and tests what `npm
-  run compile` built; the VSIX path stays possible via `E2E_VSIX`.
+  run compile` built. Not implemented: VSIX installation (not needed so far).
 
 ## R4 — Observations: what is read, and "settled"
 
